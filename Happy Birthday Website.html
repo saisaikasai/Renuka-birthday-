@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Birthday! ✨💖</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Dancing Script, Pacifico, Quicksand -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Pacifico&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Three.js for 3D Shaking Rose Bouquet -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- QRCode.js for Scannable Shareable QR Code -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                        cursive: ['Dancing Script', 'cursive'],
+                        display: ['Pacifico', 'cursive'],
+                    },
+                    colors: {
+                        rosepink: {
+                            50: '#fff5f8',
+                            100: '#ffe4ec',
+                            200: '#fecdd9',
+                            300: '#fda4ba',
+                            400: '#f87196',
+                            500: '#ec4876',
+                            600: '#d6285a',
+                            700: '#b51a48',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at top, #3b172c 0%, #1a0c18 65%, #110812 100%);
+            min-height: 100dvh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Mobile-first App Frame */
+        #app-frame {
+            position: relative;
+            width: 100%;
+            height: 100dvh;
+            max-width: 100%;
+            background: linear-gradient(180deg, #fff5f8 0%, #ffe9f0 48%, #ffdce7 100%);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 640px) {
+            #app-frame {
+                width: 410px;
+                height: 820px;
+                max-height: 94dvh;
+                border-radius: 2.5rem;
+                box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55), 0 0 0 6px rgba(255, 228, 236, 0.25);
+            }
+        }
+
+        /* Soft Watercolor Cloud Background Layers */
+        .watercolor-bg {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(255, 182, 206, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 85% 22%, rgba(255, 209, 223, 0.5) 0%, transparent 48%),
+                radial-gradient(circle at 50% 85%, rgba(255, 175, 204, 0.55) 0%, transparent 55%),
+                radial-gradient(circle at 10% 75%, rgba(255, 255, 255, 0.65) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.6) 0%, transparent 40%);
+        }
+
+        /* Floating Hearts Background */
+        .floating-hearts {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .bg-heart {
+            position: absolute;
+            color: #f47296;
+            opacity: 0.28;
+            animation: floatHeart linear infinite;
+            user-select: none;
+        }
+        @keyframes floatHeart {
+            0% { transform: translateY(105%) scale(0.7) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.32; }
+            85% { opacity: 0.28; }
+            100% { transform: translateY(-120px) scale(1.15) rotate(18deg); opacity: 0; }
+        }
+
+        /* Confetti Canvas inside App Frame */
+        #confetti-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 45;
+        }
+
+        /* Screen Transitions */
+        .screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4.25rem 1.25rem 3rem;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(18px) scale(0.98);
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 5;
+            overflow-y: auto;
+        }
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+            z-index: 10;
+        }
+
+        /* Hide scrollbars cleanly */
+        .screen::-webkit-scrollbar { width: 0; height: 0; }
+
+        /* Balloon Bobbing Animation */
+        @keyframes bob {
+            0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+            50% { transform: translateY(-10px) rotate(1.5deg); }
+        }
+        .balloon-bob {
+            animation: bob 3s ease-in-out infinite;
+        }
+        .balloon-bob:nth-child(2) { animation-delay: 0.4s; }
+        .balloon-bob:nth-child(3) { animation-delay: 0.8s; }
+        .balloon-bob:nth-child(4) { animation-delay: 1.2s; }
+
+        /* Popped Balloon Word Reveal */
+        @keyframes popWord {
+            0% { transform: scale(0.4); opacity: 0; }
+            70% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .word-reveal {
+            animation: popWord 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Candle Flame Flicker & Smoke */
+        .flame-anim {
+            transform-origin: center bottom;
+            animation: flicker 0.75s infinite alternate ease-in-out;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .flame-anim.out {
+            opacity: 0;
+            transform: scale(0);
+            animation: none;
+        }
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-3deg); }
+            50% { transform: scale(1.08, 0.94) rotate(3deg); }
+            100% { transform: scale(0.95, 1.08) rotate(-2deg); }
+        }
+        .smoke-puff {
+            opacity: 0;
+        }
+        .smoke-puff.rise {
+            animation: smokeRise 1.7s ease-out forwards;
+        }
+        @keyframes smokeRise {
+            0% { opacity: 0.75; transform: translateY(0) scale(0.6); }
+            100% { opacity: 0; transform: translateY(-48px) translateX(8px) scale(1.9); }
+        }
+
+        /* Shake Animation for Wrong Passcode */
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-7px); }
+            80% { transform: translateX(7px); }
+        }
+        .shake-error {
+            animation: shakeX 0.45s ease-in-out;
+        }
+
+        /* Key Turn & Unlock Animation */
+        @keyframes keyTurn {
+            0% { transform: rotate(0deg) translateX(0); }
+            50% { transform: rotate(-28deg) translateX(-6px); }
+            100% { transform: rotate(-45deg) translateX(-10px) scale(1.1); }
+        }
+        .key-unlocking {
+            transform-origin: center;
+            animation: keyTurn 0.55s ease forwards;
+        }
+
+        /* Gift Box Bounce */
+        @keyframes giftShake {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.12) rotate(-8deg); }
+            50% { transform: scale(1.15) rotate(8deg); }
+            75% { transform: scale(1.08) rotate(-5deg); }
+        }
+        .gift-bounce {
+            animation: giftShake 0.4s ease;
+        }
+
+        /* Envelope Pulse */
+        @keyframes gentlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .pulse-gentle {
+            animation: gentlePulse 2.2s ease-in-out infinite;
+        }
+
+        /* Heart Burst Particles */
+        .burst-heart {
+            position: absolute;
+            pointer-events: none;
+            font-size: 16px;
+            z-index: 40;
+            animation: heartBurstAnim 0.75s ease-out forwards;
+        }
+        @keyframes heartBurstAnim {
+            0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.2); opacity: 0; }
+        }
+
+        /* Typewriter Cursor */
+        .typing-cursor::after {
+            content: '|';
+            color: #d6285a;
+            animation: blink 0.8s infinite;
+            margin-left: 2px;
+        }
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* 3D Bouquet Canvas Container */
+        #bouquet-3d-wrap {
+            position: relative;
+            width: 100%;
+            height: 310px;
+            cursor: grab;
+            touch-action: none;
+        }
+        #bouquet-3d-wrap:active {
+            cursor: grabbing;
+        }
+        #bouquet-3d-wrap canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            background: transparent;
+        }
+
+        /* Wish Bubble Pop Animation */
+        .wish-bubble {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+            cursor: pointer;
+        }
+        .wish-bubble:active, .wish-bubble.popped {
+            transform: scale(1.12);
+            box-shadow: 0 8px 20px rgba(236, 72, 118, 0.28);
+            background-color: #fff0f5;
+            border-color: #ec4876;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =====================================================================
+         MAIN VERTICAL MOBILE APP FRAME
+         ===================================================================== -->
+    <div id="app-frame">
+        <!-- Soft Watercolor Clouds & Floating Hearts -->
+        <div class="watercolor-bg"></div>
+        <div class="floating-hearts" id="floating-hearts"></div>
+
+        <!-- Confetti Canvas -->
+        <canvas id="confetti-canvas"></canvas>
+
+        <!-- Dim Overlay for Blow Candle Screen -->
+        <div id="candle-dim-overlay" class="absolute inset-0 bg-[#2a121e]/65 opacity-0 pointer-events-none transition-opacity duration-700 z-20"></div>
+
+        <!-- Cute Pastel Loading Overlay (for Read-Only Gift Loading) -->
+        <div id="gift-loading-overlay" class="absolute inset-0 z-50 hidden bg-rosepink-50/95 backdrop-blur-md flex-col items-center justify-center p-6 text-center">
+            <div class="w-16 h-16 rounded-full bg-white shadow-lg border-2 border-rosepink-200 flex items-center justify-center mb-4 animate-bounce text-3xl">
+                🎁
+            </div>
+            <p class="font-display text-2xl text-rosepink-600 mb-1">Opening your surprise...</p>
+            <p class="text-xs text-rosepink-500">Loading your birthday gift with love ✨</p>
+        </div>
+
+        <!-- =================================================================
+             CLEAN TOP BAR (Music + Creator Studio Button)
+             ================================================================= -->
+        <div class="absolute top-0 inset-x-0 z-30 flex items-center justify-between px-4 pt-4 pb-2">
+            <!-- Music Play/Mute Button -->
+            <button id="music-btn" class="w-10 h-10 rounded-full bg-white/80 backdrop-blur-md border border-rosepink-200 text-rosepink-600 shadow-sm flex items-center justify-center hover:scale-105 active:scale-95 transition" title="Play / Mute Birthday Music" aria-label="Toggle Music">
+                <i id="music-icon" class="fa-solid fa-volume-xmark text-sm"></i>
+            </button>
+
+            <!-- Creator Mode Controls (Completely hidden in Read-Only Viewer Mode) -->
+            <div id="creator-top-controls" class="flex items-center gap-2">
+                <button id="customize-btn" class="px-3.5 h-10 rounded-full bg-white/85 backdrop-blur-md border border-rosepink-200 text-rosepink-600 shadow-sm flex items-center gap-1.5 text-xs font-bold hover:scale-105 active:scale-95 transition" title="Design Her Birthday Gift" aria-label="Design Her Birthday Gift">
+                    <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+                    <span>Design &amp; Share</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- =================================================================
+             SCREEN 1: TODAY IS YOUR BIRTHDAY WELCOME
+             ================================================================= -->
+        <section id="screen-1" class="screen active text-center">
+            <!-- Top Decorative Confetti SVG -->
+            <svg viewBox="0 0 360 90" class="w-full max-w-[340px] mb-2 opacity-90">
+                <circle cx="45" cy="25" r="4" fill="#f87196"/>
+                <circle cx="95" cy="52" r="3" fill="#fbbf24"/>
+                <circle cx="155" cy="20" r="4.5" fill="#60a5fa"/>
+                <circle cx="220" cy="40" r="3.5" fill="#a78bfa"/>
+                <circle cx="285" cy="24" r="4" fill="#34d399"/>
+                <circle cx="325" cy="55" r="3.5" fill="#f87196"/>
+                <rect x="65" y="18" width="9" height="4" rx="2" fill="#fbbf24" transform="rotate(25 65 18)"/>
+                <rect x="190" y="55" width="9" height="4" rx="2" fill="#f87196" transform="rotate(-30 190 55)"/>
+                <rect x="255" y="18" width="8" height="4" rx="2" fill="#60a5fa" transform="rotate(40 255 18)"/>
+                <path d="M120 35 Q128 28 135 35" stroke="#ec4876" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M295 45 Q303 38 310 45" stroke="#fbbf24" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            </svg>
+
+            <p id="welcome-subtitle" class="text-[11px] font-bold uppercase tracking-[0.22em] text-rosepink-600/80 mb-2">
+                SOMEONE CRAFTED SOMETHING MAGICAL FOR 🩷✨
+            </p>
+
+            <h1 class="font-display text-5xl text-rosepink-600 drop-shadow-sm mb-6 px-2 leading-tight">
+                <span class="friend-name">RENUKA</span>
+            </h1>
+
+            <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-rosepink-500 mb-3">
+                IT'S FINALLY YOUR SPECIAL DAY
+            </p>
+
+            <!-- Today is Your Birthday Celebration Badge -->
+            <div class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white/90 border-2 border-rosepink-200 shadow-md mb-8 pulse-gentle">
+                <span class="text-xl">🎂</span>
+                <span class="font-display text-2xl text-rosepink-600">Today is Your Birthday!</span>
+                <span class="text-xl">🎉</span>
+            </div>
+
+            <button id="peek-now-btn" class="px-8 py-3.5 rounded-full bg-gradient-to-r from-rosepink-500 to-rosepink-600 text-white font-bold text-sm shadow-lg shadow-rosepink-400/40 hover:scale-105 active:scale-95 transition">
+                Open Your Birthday Surprise ✨
+            </button>
+        </section>
+
+        <!-- =================================================================
+             SCREEN 2: HAPPY BIRTHDAY & PLAYFUL QUESTION
+             ================================================================= -->
+        <section id="screen-2" class="screen text-center">
+            <h2 class="font-display text-4xl text-rosepink-600 mb-4 leading-snug">
+                Happy Birthday,<br><span class="friend-name">Bestie</span>
+            </h2>
+
+            <!-- Cute Kawaii Brown Bear & White Panda SVG with Cake & Bunting -->
+            <svg viewBox="0 0 300 220" class="w-64 h-auto mb-5 drop-shadow-sm">
+                <!-- Colorful Bunting Flags -->
+                <path d="M25 32 Q150 62 275 32" stroke="#f87196" stroke-width="2" fill="none"/>
+                <polygon points="48,38 66,42 54,56" fill="#fda4ba"/>
+                <polygon points="88,46 108,49 96,64" fill="#fde047"/>
+                <polygon points="132,50 152,51 142,66" fill="#93c5fd"/>
+                <polygon points="176,49 196,46 188,62" fill="#86efac"/>
+                <polygon points="220,42 238,38 232,54" fill="#d8b4fe"/>
+
+                <!-- Brown Bear (Left) -->
+                <g transform="translate(55, 78)">
+                    <!-- Party Hat -->
+                    <polygon points="24,10 38,-18 52,10" fill="#fb7185"/>
+                    <circle cx="38" cy="-19" r="5" fill="#fde047"/>
+                    <!-- Ears -->
+                    <circle cx="14" cy="18" r="13" fill="#a16244"/>
+                    <circle cx="14" cy="18" r="7" fill="#d6a288"/>
+                    <circle cx="62" cy="18" r="13" fill="#a16244"/>
+                    <circle cx="62" cy="18" r="7" fill="#d6a288"/>
+                    <!-- Head & Body -->
+                    <ellipse cx="38" cy="48" rx="34" ry="30" fill="#b47455"/>
+                    <ellipse cx="38" cy="88" rx="30" ry="26" fill="#b47455"/>
+                    <!-- Face -->
+                    <ellipse cx="38" cy="54" rx="13" ry="9" fill="#f5d5c6"/>
+                    <circle cx="25" cy="45" r="3.5" fill="#3b1f17"/>
+                    <circle cx="51" cy="45" r="3.5" fill="#3b1f17"/>
+                    <ellipse cx="18" cy="53" rx="5" ry="3" fill="#fda4ba" opacity="0.7"/>
+                    <ellipse cx="58" cy="53" rx="5" ry="3" fill="#fda4ba" opacity="0.7"/>
+                    <ellipse cx="38" cy="51" rx="3.5" ry="2.5" fill="#3b1f17"/>
+                    <path d="M34 56 Q38 60 42 56" stroke="#3b1f17" stroke-width="2" fill="none" stroke-linecap="round"/>
+                </g>
+
+                <!-- White Panda (Right) -->
+                <g transform="translate(168, 78)">
+                    <!-- Party Hat -->
+                    <polygon points="24,10 38,-18 52,10" fill="#93c5fd"/>
+                    <circle cx="38" cy="-19" r="5" fill="#fda4ba"/>
+                    <!-- Ears -->
+                    <circle cx="14" cy="18" r="13" fill="#374151"/>
+                    <circle cx="62" cy="18" r="13" fill="#374151"/>
+                    <!-- Head & Body -->
+                    <ellipse cx="38" cy="48" rx="34" ry="30" fill="#ffffff" stroke="#f3e8ee" stroke-width="2"/>
+                    <ellipse cx="38" cy="88" rx="30" ry="26" fill="#ffffff" stroke="#f3e8ee" stroke-width="2"/>
+                    <!-- Eye Patches -->
+                    <ellipse cx="25" cy="46" rx="8" ry="6.5" fill="#374151" transform="rotate(-12 25 46)"/>
+                    <ellipse cx="51" cy="46" rx="8" ry="6.5" fill="#374151" transform="rotate(12 51 46)"/>
+                    <circle cx="26" cy="45" r="2.2" fill="#ffffff"/>
+                    <circle cx="50" cy="45" r="2.2" fill="#ffffff"/>
+                    <ellipse cx="17" cy="55" rx="5" ry="3" fill="#fda4ba" opacity="0.75"/>
+                    <ellipse cx="59" cy="55" rx="5" ry="3" fill="#fda4ba" opacity="0.75"/>
+                    <ellipse cx="38" cy="52" rx="3.5" ry="2.5" fill="#374151"/>
+                    <path d="M34 57 Q38 61 42 57" stroke="#374151" stroke-width="2" fill="none" stroke-linecap="round"/>
+                </g>
+
+                <!-- Pink Frosted Birthday Cake in Front -->
+                <g transform="translate(105, 146)">
+                    <ellipse cx="45" cy="58" rx="48" ry="8" fill="#ffe4ec"/>
+                    <rect x="8" y="22" width="74" height="35" rx="8" fill="#fda4ba"/>
+                    <path d="M8 30 Q18 40 28 30 Q38 42 48 30 Q58 40 68 30 Q78 40 82 30 L82 22 L8 22 Z" fill="#fff5f8"/>
+                    <!-- Candle -->
+                    <rect x="42" y="2" width="6" height="20" rx="2" fill="#fde047"/>
+                    <path d="M45 -10 C49 -3 49 2 45 3 C41 2 41 -3 45 -10 Z" fill="#fb923c"/>
+                </g>
+            </svg>
+
+            <p class="text-rosepink-700 font-semibold text-base mb-6">
+                Are you excited for what's next?
+            </p>
+
+            <!-- Playful Yes / Dodging No Area -->
+            <div id="question-arena" class="relative w-full h-24 flex items-center justify-center gap-4">
+                <button id="yes-btn" class="px-9 py-3 rounded-full bg-gradient-to-r from-rosepink-500 to-rosepink-600 text-white font-bold text-sm shadow-lg shadow-rosepink-400/40 hover:scale-105 active:scale-95 transition z-10">
+                    Yes
+                </button>
+                <button id="no-btn" class="px-8 py-3 rounded-full bg-white border-2 border-rosepink-300 text-rosepink-600 font-semibold text-sm shadow-sm transition-all duration-200 z-10">
+                    No
+                </button>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             SCREEN 3: POP ALL 4 BALLOONS
+             ================================================================= -->
+        <section id="screen-3" class="screen text-center">
+            <h2 class="font-display text-3xl text-rosepink-600 mb-2">Pop all 4 balloons</h2>
+            <p class="text-xs text-rosepink-500/80 mb-6">Tap each balloon to reveal a hidden message 🎈</p>
+
+            <!-- 2x2 Balloon Grid -->
+            <div id="balloon-grid" class="grid grid-cols-2 gap-6 w-full max-w-[300px] mb-6">
+                <!-- Balloon 1: Baby Blue -> "You" -->
+                <div class="balloon-slot relative h-36 flex items-center justify-center" data-word="You">
+                    <button class="balloon-btn balloon-bob focus:outline-none active:scale-90 transition" aria-label="Pop balloon 1">
+                        <svg viewBox="0 0 90 130" class="w-24 h-32 drop-shadow-md">
+                            <defs>
+                                <radialGradient id="bBlue" cx="35%" cy="30%" r="65%">
+                                    <stop offset="0%" stop-color="#e0f2fe"/>
+                                    <stop offset="60%" stop-color="#93c5fd"/>
+                                    <stop offset="100%" stop-color="#60a5fa"/>
+                                </radialGradient>
+                            </defs>
+                            <ellipse cx="45" cy="46" rx="34" ry="40" fill="url(#bBlue)"/>
+                            <ellipse cx="32" cy="30" rx="8" ry="13" fill="#ffffff" opacity="0.45" transform="rotate(-22 32 30)"/>
+                            <polygon points="41,85 49,85 45,91" fill="#60a5fa"/>
+                            <path d="M45 91 Q52 103 42 114 Q36 122 46 128" stroke="#93c5fd" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                    <span class="revealed-word hidden font-display text-3xl text-rosepink-600">You</span>
+                </div>
+
+                <!-- Balloon 2: Blush Pink -> "are" -->
+                <div class="balloon-slot relative h-36 flex items-center justify-center" data-word="are">
+                    <button class="balloon-btn balloon-bob focus:outline-none active:scale-90 transition" aria-label="Pop balloon 2">
+                        <svg viewBox="0 0 90 130" class="w-24 h-32 drop-shadow-md">
+                            <defs>
+                                <radialGradient id="bPink" cx="35%" cy="30%" r="65%">
+                                    <stop offset="0%" stop-color="#fff0f5"/>
+                                    <stop offset="60%" stop-color="#fda4ba"/>
+                                    <stop offset="100%" stop-color="#f47296"/>
+                                </radialGradient>
+                            </defs>
+                            <ellipse cx="45" cy="46" rx="34" ry="40" fill="url(#bPink)"/>
+                            <ellipse cx="32" cy="30" rx="8" ry="13" fill="#ffffff" opacity="0.45" transform="rotate(-22 32 30)"/>
+                            <polygon points="41,85 49,85 45,91" fill="#f47296"/>
+                            <path d="M45 91 Q38 103 48 114 Q54 122 44 128" stroke="#fda4ba" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                    <span class="revealed-word hidden font-display text-3xl text-rosepink-600">are</span>
+                </div>
+
+                <!-- Balloon 3: Mint Green -> "so" -->
+                <div class="balloon-slot relative h-36 flex items-center justify-center" data-word="so">
+                    <button class="balloon-btn balloon-bob focus:outline-none active:scale-90 transition" aria-label="Pop balloon 3">
+                        <svg viewBox="0 0 90 130" class="w-24 h-32 drop-shadow-md">
+                            <defs>
+                                <radialGradient id="bMint" cx="35%" cy="30%" r="65%">
+                                    <stop offset="0%" stop-color="#ecfdf5"/>
+                                    <stop offset="60%" stop-color="#86efac"/>
+                                    <stop offset="100%" stop-color="#34d399"/>
+                                </radialGradient>
+                            </defs>
+                            <ellipse cx="45" cy="46" rx="34" ry="40" fill="url(#bMint)"/>
+                            <ellipse cx="32" cy="30" rx="8" ry="13" fill="#ffffff" opacity="0.45" transform="rotate(-22 32 30)"/>
+                            <polygon points="41,85 49,85 45,91" fill="#34d399"/>
+                            <path d="M45 91 Q52 103 42 114 Q36 122 46 128" stroke="#6ee7b7" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                    <span class="revealed-word hidden font-display text-3xl text-rosepink-600">so</span>
+                </div>
+
+                <!-- Balloon 4: Lavender -> "special" -->
+                <div class="balloon-slot relative h-36 flex items-center justify-center" data-word="special">
+                    <button class="balloon-btn balloon-bob focus:outline-none active:scale-90 transition" aria-label="Pop balloon 4">
+                        <svg viewBox="0 0 90 130" class="w-24 h-32 drop-shadow-md">
+                            <defs>
+                                <radialGradient id="bLav" cx="35%" cy="30%" r="65%">
+                                    <stop offset="0%" stop-color="#f5f3ff"/>
+                                    <stop offset="60%" stop-color="#d8b4fe"/>
+                                    <stop offset="100%" stop-color="#a78bfa"/>
+                                </radialGradient>
+                            </defs>
+                            <ellipse cx="45" cy="46" rx="34" ry="40" fill="url(#bLav)"/>
+                            <ellipse cx="32" cy="30" rx="8" ry="13" fill="#ffffff" opacity="0.45" transform="rotate(-22 32 30)"/>
+                            <polygon points="41,85 49,85 45,91" fill="#a78bfa"/>
+                            <path d="M45 91 Q38 103 48 114 Q54 122 44 128" stroke="#c4b5fd" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                    <span class="revealed-word hidden font-display text-3xl text-rosepink-600">special</span>
+                </div>
+            </div>
+
+            <!-- Complete Sentence & Continue Button -->
+            <div id="balloon-complete" class="hidden flex-col items-center gap-4">
+                <p class="font-display text-3xl text-rosepink-600 word-reveal">You are so special ✨</p>
+                <button onclick="goToScreen(4)" class="px-8 py-3 rounded-full bg-gradient-to-r from-rosepink-500 to-rosepink-600 text-white font-bold text-sm shadow-lg hover:scale-105 transition">
+                    Continue →
+                </button>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             SCREEN 4: BLOW THE CANDLE
+             ================================================================= -->
+        <section id="screen-4" class="screen text-center">
+            <h2 id="candle-heading" class="font-display text-3xl text-rosepink-600 mb-2 transition-opacity duration-500">Blow the candle</h2>
+            <p id="candle-sub" class="text-xs text-rosepink-500 mb-6 transition-opacity duration-500">Tap the cake to blow out the candle &amp; make a wish 🎂</p>
+
+            <!-- Interactive Chocolate/Cream Birthday Cake with Single Candle -->
+            <button id="blow-cake-trigger" type="button" class="relative focus:outline-none group active:scale-95 transition z-30" aria-label="Blow the candle">
+                <svg viewBox="0 0 220 210" class="w-56 h-auto drop-shadow-lg">
+                    <!-- Smoke Puffs (Shown after blowing) -->
+                    <circle id="smoke-1" class="smoke-puff" cx="110" cy="48" r="7" fill="#e5e7eb"/>
+                    <circle id="smoke-2" class="smoke-puff" cx="115" cy="36" r="10" fill="#d1d5db"/>
+                    <!-- Glowing Flame -->
+                    <g id="single-flame" class="flame-anim">
+                        <ellipse cx="110" cy="44" rx="18" ry="22" fill="#fde047" opacity="0.28"/>
+                        <path d="M110 24 C118 36 118 52 110 56 C102 52 102 36 110 24 Z" fill="#fb923c"/>
+                        <path d="M110 34 C114 42 114 51 110 54 C106 51 106 42 110 34 Z" fill="#fef08a"/>
+                    </g>
+                    <!-- Candle -->
+                    <rect x="104" y="56" width="12" height="46" rx="4" fill="#ec4876"/>
+                    <path d="M104 68 L116 62 M104 82 L116 76 M104 96 L116 90" stroke="#ffe4ec" stroke-width="2.5"/>
+                    <!-- Cake Plate -->
+                    <ellipse cx="110" cy="176" rx="88" ry="14" fill="#ffe4ec" stroke="#fecdd9" stroke-width="2"/>
+                    <!-- Cake Base -->
+                    <rect x="42" y="102" width="136" height="70" rx="14" fill="#6b3e2e"/>
+                    <!-- Creamy Dripping Frosting -->
+                    <path d="M40 112 Q40 98 56 98 L164 98 Q180 98 180 112 L180 128 Q168 144 156 126 Q142 146 128 128 Q110 148 94 128 Q78 146 64 126 Q52 142 40 128 Z" fill="#fff7ed"/>
+                    <!-- Cute Sprinkles -->
+                    <circle cx="70" cy="112" r="3" fill="#f87196"/>
+                    <circle cx="95" cy="118" r="3" fill="#60a5fa"/>
+                    <circle cx="132" cy="112" r="3" fill="#fbbf24"/>
+                    <circle cx="152" cy="118" r="3" fill="#a78bfa"/>
+                </svg>
+            </button>
+
+            <!-- Revealed After Blowing Out Candle -->
+            <div id="wish-overlay-content" class="hidden flex-col items-center gap-4 mt-4 z-30">
+                <p class="font-display text-3xl text-white drop-shadow-md word-reveal">Close your eyes &amp; make a wish ✨</p>
+                <button onclick="goToScreen(5)" class="px-8 py-3 rounded-full bg-gradient-to-r from-rosepink-400 to-rosepink-500 text-white font-bold text-sm shadow-lg hover:scale-105 transition">
+                    Open Your Bouquet →
+                </button>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             SCREEN 5: 3D SHAKING ROSE BOUQUET & 6 INTERACTIVE WISH BUBBLES
+             ================================================================= -->
+        <section id="screen-5" class="screen text-center justify-between py-14">
+            <div>
+                <h2 class="font-display text-3xl text-rosepink-600 mt-1">Your 3D Rose Bouquet 🌹</h2>
+                <p class="text-[11px] text-rosepink-500">Drag to spin in 3D or tap to shake petals ✨</p>
+            </div>
+
+            <!-- 3D Bouquet Canvas + 6 Interactive Floating Wish Bubbles -->
+            <div class="relative w-full flex-1 flex items-center justify-center my-1 min-h-[340px]">
+                <!-- 6 Tappable Wish Bubbles -->
+                <button type="button" data-wish-idx="0" class="wish-bubble absolute top-1 left-1 bg-white/95 px-2.5 py-1.5 rounded-2xl shadow-md border border-rosepink-100 text-[11px] font-semibold text-rosepink-700 z-20 max-w-[140px]">
+                    Forever Yours 🤍
+                </button>
+                <button type="button" data-wish-idx="1" class="wish-bubble absolute top-1 right-1 bg-white/95 px-2.5 py-1.5 rounded-2xl shadow-md border border-rosepink-100 text-[11px] font-semibold text-rosepink-700 z-20 max-w-[145px]">
+                    You make my world beautiful
+                </button>
+                <button type="button" data-wish-idx="2" class="wish-bubble absolute top-[38%] left-0 bg-white/95 px-2.5 py-1.5 rounded-2xl shadow-md border border-rosepink-100 text-[11px] font-semibold text-rosepink-700 z-20 max-w-[135px]">
+                    You are my sunshine ☀️
+                </button>
+                <button type="button" data-wish-idx="3" class="wish-bubble absolute top-[38%] right-0 bg-white/95 px-2.5 py-1.5 rounded-2xl shadow-md border border-rosepink-100 text-[11px] font-semibold text-rosepink-700 z-20 max-w-[145px]">
+                    Happy Birthday ❤️
+                </button>
+                <button type="button" data-wish-idx="4" class="wish-bubble absolute bottom-2 left-1 bg-white/95 px-2.5 py-1.5 rounded-2xl shadow-md border border-rosepink-100 text-[11px] font-semibold text-rosepink-700 z-20 max-w-[140px]">
+                    I'm lucky to have you
+                </button>
+                <button type="button" data-wish-idx="5" class="wish-bubble absolute bottom-2 right-1 bg-white/95 px-2.5 py-1.5 rounded-2xl shadow-md border border-rosepink-100 text-[11px] font-semibold text-rosepink-700 z-20 max-w-[140px]">
+                    My favorite person 💕
+                </button>
+
+                <!-- Three.js 3D Shaking Bouquet Canvas -->
+                <div id="bouquet-3d-wrap" class="z-10"></div>
+            </div>
+
+            <div class="flex items-center justify-center gap-2.5 z-20 mt-1">
+                <button id="shake-bouquet-btn" type="button" class="px-5 py-2.5 rounded-full bg-white border-2 border-rosepink-300 text-rosepink-600 font-bold text-xs shadow-sm hover:bg-rosepink-50 active:scale-95 transition flex items-center gap-1.5">
+                    <span>Shake Bouquet 🌹</span>
+                </button>
+                <button onclick="goToScreen(6)" class="px-7 py-2.5 rounded-full bg-gradient-to-r from-rosepink-500 to-rosepink-600 text-white font-bold text-xs shadow-lg hover:scale-105 transition">
+                    Next →
+                </button>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             SCREEN 6: HER 5 SPECIAL PHOTOS GALLERY
+             ================================================================= -->
+        <section id="screen-6" class="screen text-center justify-start pt-16 pb-14">
+            <h2 class="font-display text-3xl text-rosepink-600 mb-1">Your Sweetest Moments 📸</h2>
+            <p class="text-xs text-rosepink-500 mb-3">Tap any photo to view it up close</p>
+
+            <!-- 5 Polaroid Photo Cards Grid -->
+            <div id="five-photo-grid" class="grid grid-cols-2 gap-3 w-full max-w-[340px] mb-4">
+                <!-- 5 Polaroids injected dynamically by JS -->
+            </div>
+
+            <div class="flex items-center justify-center gap-2.5 mt-auto pt-2">
+                <button id="open-photos-upload-btn" class="px-4 py-2.5 rounded-full bg-white border border-rosepink-300 text-rosepink-600 font-semibold text-xs shadow-sm hover:bg-rosepink-50 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-images"></i>
+                    <span>Add / Upload 5 Photos</span>
+                </button>
+                <button onclick="goToScreen(7)" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-rosepink-500 to-rosepink-600 text-white font-bold text-xs shadow-md hover:scale-105 transition">
+                    Next →
+                </button>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             SCREEN 7: A MESSAGE FROM MY HEART (7A ENVELOPE -> 7B LOCK -> 7C LETTER)
+             ================================================================= -->
+        <section id="screen-7" class="screen text-center">
+
+            <!-- STEP 7A: SEALED ENVELOPE -->
+            <div id="step-7a" class="flex flex-col items-center justify-center w-full">
+                <h2 class="font-display text-3xl text-rosepink-600 mb-8">A Message From My Heart</h2>
+
+                <button id="envelope-btn" class="pulse-gentle focus:outline-none mb-6" aria-label="Open Birthday Envelope">
+                    <svg viewBox="0 0 220 150" class="w-56 h-auto drop-shadow-lg">
+                        <rect x="10" y="15" width="200" height="122" rx="14" fill="#fffdf9" stroke="#f3d5de" stroke-width="3"/>
+                        <path d="M12 18 L110 86 L208 18" fill="#ffe4ec" stroke="#f3d5de" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M12 134 L82 78 M208 134 L138 78" stroke="#f9dce6" stroke-width="2.5"/>
+                        <!-- Pink Heart Seal -->
+                        <path d="M110 98 C110 98 92 84 92 73 C92 66 98 62 104 66 L110 71 L116 66 C122 62 128 66 128 73 C128 84 110 98 110 98 Z" fill="#ec4876"/>
+                    </svg>
+                </button>
+
+                <p class="font-cursive text-2xl text-rosepink-500 animate-pulse">Tap the envelope</p>
+            </div>
+
+            <!-- STEP 7B: PASSCODE LOCK (HEART PADLOCK + 4 HOT-PINK BOXES + 3x4 KEYPAD) -->
+            <div id="step-7b" class="hidden flex-col items-center justify-center w-full max-w-[320px]">
+                <!-- Cute Heart-Shaped Padlock & Golden Key SVG -->
+                <svg viewBox="0 0 150 115" class="w-32 h-24 mb-2 drop-shadow-md">
+                    <!-- Padlock Shackle -->
+                    <path id="padlock-shackle" d="M55 48 L55 30 C55 15 95 15 95 30 L95 48" stroke="#9ca3af" stroke-width="8" fill="none" stroke-linecap="round" class="transition-transform duration-500"/>
+                    <!-- Pink Heart Body -->
+                    <path d="M75 106 C75 106 30 78 30 52 C30 36 44 28 57 35 C65 39 71 46 75 52 C79 46 85 39 93 35 C106 28 120 36 120 52 C120 78 75 106 75 106 Z" fill="#ec4876"/>
+                    <ellipse cx="52" cy="48" rx="7" ry="10" fill="#ffffff" opacity="0.25" transform="rotate(-25 52 48)"/>
+                    <!-- Keyhole -->
+                    <circle cx="75" cy="64" r="5.5" fill="#4c0519"/>
+                    <polygon points="72,67 78,67 80,80 70,80" fill="#4c0519"/>
+                    <!-- Golden Key -->
+                    <g id="golden-key">
+                        <circle cx="128" cy="52" r="10" stroke="#f59e0b" stroke-width="4" fill="#fde047"/>
+                        <line x1="118" y1="56" x2="86" y2="66" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round"/>
+                        <line x1="96" y1="63" x2="98" y2="70" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+                    </g>
+                </svg>
+
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-rosepink-700 mb-3">ENTER PASSCODE</p>
+
+                <!-- 4 Hot-Pink Digit Boxes -->
+                <div id="passcode-boxes" class="flex items-center justify-center gap-3 mb-2">
+                    <div class="pin-box w-12 h-12 rounded-xl bg-rosepink-500 text-white font-bold text-xl flex items-center justify-center shadow-md transition-colors"></div>
+                    <div class="pin-box w-12 h-12 rounded-xl bg-rosepink-500 text-white font-bold text-xl flex items-center justify-center shadow-md transition-colors"></div>
+                    <div class="pin-box w-12 h-12 rounded-xl bg-rosepink-500 text-white font-bold text-xl flex items-center justify-center shadow-md transition-colors"></div>
+                    <div class="pin-box w-12 h-12 rounded-xl bg-rosepink-500 text-white font-bold text-xl flex items-center justify-center shadow-md transition-colors"></div>
+                </div>
+
+                <p id="passcode-status" class="text-xs text-rosepink-500 font-medium h-5 mb-4">
+                    Something special is waiting for you
+                </p>
+
+                <!-- 3x4 Circular White Numeric Keypad -->
+                <div class="grid grid-cols-3 gap-3.5 w-full max-w-[230px]">
+                    <button type="button" class="keypad-btn w-14 h-14 mx-auto rounded-full bg-white text-rosepink-600 font-bold text-xl shadow-md hover:bg-rosepink-50 active:scale-90 transition" data-num="1">1</button>
+                    <button type="button" class="keypad-btn w-14 h-14 mx-auto rounded-full bg-white text-rosepink-600 font-bold text-xl shadow-md hover:bg-rosepink-50 active:scale-90 transition" data-num="2">2</button>
+                    <button type="button" class="keypad-btn w-14 h-14 mx-auto rounded-full bg-white text-rosepink-600 font-bold text-xl shadow-md hover:bg-rosepink-50 active:scale-90 transition" data-num="3">3</button>
+                    <button type="button" class="keypad-btn w-14 h-14 mx-auto rounded-full bg-white text-rosepink-600 font-bold text-xl shadow-md hover:bg-rosepink-50 active:scale-90 transition" data-num="4">4</button>
+                    <button type="button" class="keypad-btn w-14 h-14 mx-auto rounded-full bg-white text-rosepink-600 font-bold text-xl shadow-md hover:bg-rosepink-50 active:scale-90 transition" data-num="5">5</button>
+                    <button type="button" class="keypad-btn w-14 h-14 mx-auto rounded-full bg-white text-rosepink-600 font-bold text-xl shadow-md hover:bg-rosepink-50 active:scale-90 transition" data-num="6">6</button>
+                    <button type="button" class="keypad-btn w-14 h-14 mx-auto rounded-full bg-white text-rosepink-600 font-bold text-xl shadow-md hover:bg-rosepink-50 active:scale-90 transition" data-num="7">7</button>
+                    <button type="button" class="keypad-btn w-14 h-14 mx-auto rounded-full bg-white text-rosepink-600 font-bold text-xl shadow-md hover:bg-rosepink-50 active:scale-90 transition" data-num="8">8</button>
+                    <button type="button" class="keypad-btn w-14 h-14 mx-auto rounded-full bg-white text-rosepink-600 font-bold text-xl shadow-md hover:bg-rosepink-50 active:scale-90 transition" data-num="9">9</button>
+                    <button type="button" id="keypad-clear" class="w-14 h-14 mx-auto rounded-full bg-white/80 text-rosepink-400 font-bold text-base shadow-sm hover:bg-rosepink-50 active:scale-90 transition">C</button>
+                    <button type="button" class="keypad-btn w-14 h-14 mx-auto rounded-full bg-white text-rosepink-600 font-bold text-xl shadow-md hover:bg-rosepink-50 active:scale-90 transition" data-num="0">0</button>
+                    <button type="button" id="keypad-back" class="w-14 h-14 mx-auto rounded-full bg-white/80 text-rosepink-500 font-bold text-lg shadow-sm hover:bg-rosepink-50 active:scale-90 transition" aria-label="Backspace">✕</button>
+                </div>
+            </div>
+
+            <!-- STEP 7C: OPENED TYPEWRITER LETTER -->
+            <div id="step-7c" class="hidden flex-col items-center w-full max-w-[350px]">
+                <h2 class="font-display text-2xl text-rosepink-600 mb-3">A Message From My Heart</h2>
+
+                <div class="relative w-full bg-[#fffdf8] border-2 border-rosepink-200 rounded-2xl p-5 pb-10 shadow-xl text-left">
+                    <!-- Floating Pink Heart Badge Top-Right -->
+                    <div class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-rosepink-500 text-white flex items-center justify-center shadow-md text-sm">
+                        <i class="fa-solid fa-heart"></i>
+                    </div>
+
+                    <p class="font-cursive text-2xl text-rosepink-600 mb-2">
+                        Dear <span class="friend-name">Bestie</span>,
+                    </p>
+
+                    <div id="typewriter-letter" class="font-cursive text-xl text-stone-700 leading-relaxed whitespace-pre-line min-h-[210px] max-h-[300px] overflow-y-auto pr-1"></div>
+
+                    <!-- Cute Small Birthday Cake Sticker Bottom-Right -->
+                    <div class="absolute bottom-2.5 right-3 text-2xl select-none">🎂✨</div>
+                </div>
+
+                <button id="to-final-btn" onclick="goToScreen(8)" class="mt-5 px-7 py-3 rounded-full bg-gradient-to-r from-rosepink-500 to-rosepink-600 text-white font-bold text-sm shadow-lg hover:scale-105 transition">
+                    One Last Surprise →
+                </button>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             SCREEN 8: ONE LAST THING (TAP THE GIFT 3 TIMES)
+             ================================================================= -->
+        <section id="screen-8" class="screen text-center">
+            <!-- Before 3 Taps -->
+            <div id="gift-stage" class="flex flex-col items-center">
+                <h2 class="font-display text-3xl text-rosepink-600 mb-1">One Last Thing...</h2>
+                <p class="font-cursive text-2xl text-rosepink-500 mb-8">Tap the gift</p>
+
+                <button id="gift-box-btn" class="relative focus:outline-none active:scale-95 transition" aria-label="Tap the gift">
+                    <!-- Tap Counter Badge -->
+                    <span id="gift-tap-badge" class="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-rosepink-500 text-white font-bold text-sm flex items-center justify-center shadow-md z-10">
+                        1
+                    </span>
+
+                    <!-- Pink Striped Gift Box SVG -->
+                    <svg viewBox="0 0 160 160" class="w-40 h-40 drop-shadow-lg">
+                        <!-- Ribbon Bow -->
+                        <ellipse cx="62" cy="36" rx="22" ry="13" fill="#f43f5e" transform="rotate(-22 62 36)"/>
+                        <ellipse cx="98" cy="36" rx="22" ry="13" fill="#f43f5e" transform="rotate(22 98 36)"/>
+                        <circle cx="80" cy="40" r="8" fill="#be123c"/>
+                        <!-- Lid -->
+                        <rect x="22" y="46" width="116" height="24" rx="6" fill="#fda4ba" stroke="#f43f5e" stroke-width="2"/>
+                        <!-- Box Base -->
+                        <rect x="28" y="70" width="104" height="74" rx="8" fill="#ffe4ec" stroke="#f43f5e" stroke-width="2"/>
+                        <!-- Pink Stripes -->
+                        <rect x="44" y="70" width="10" height="74" fill="#fecdd9"/>
+                        <rect x="106" y="70" width="10" height="74" fill="#fecdd9"/>
+                        <!-- Center Vertical Ribbon -->
+                        <rect x="72" y="46" width="16" height="98" fill="#f43f5e"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- After 3 Taps: Final Reveal Card -->
+            <div id="final-reveal" class="hidden flex-col items-center">
+                <div class="relative bg-white/95 p-6 rounded-3xl shadow-xl border-2 border-rosepink-200 mb-6 w-64">
+                    <div class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-rosepink-500 text-white flex items-center justify-center shadow">
+                        <i class="fa-solid fa-heart"></i>
+                    </div>
+                    <!-- Cute Celebrating Bears SVG -->
+                    <svg viewBox="0 0 200 130" class="w-48 h-auto mx-auto">
+                        <!-- White Bunny/Bear Left -->
+                        <g transform="translate(22, 22)">
+                            <ellipse cx="22" cy="12" rx="7" ry="18" fill="#ffffff" stroke="#fecdd9" stroke-width="2"/>
+                            <ellipse cx="44" cy="12" rx="7" ry="18" fill="#ffffff" stroke="#fecdd9" stroke-width="2"/>
+                            <circle cx="33" cy="44" r="24" fill="#ffffff" stroke="#fecdd9" stroke-width="2"/>
+                            <circle cx="25" cy="42" r="3" fill="#374151"/>
+                            <circle cx="41" cy="42" r="3" fill="#374151"/>
+                            <ellipse cx="19" cy="48" rx="4" ry="2.5" fill="#fda4ba"/>
+                            <ellipse cx="47" cy="48" rx="4" ry="2.5" fill="#fda4ba"/>
+                            <path d="M29 48 Q33 52 37 48" stroke="#374151" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <ellipse cx="33" cy="82" rx="22" ry="20" fill="#ffffff" stroke="#fecdd9" stroke-width="2"/>
+                        </g>
+                        <!-- Brown Bear Right -->
+                        <g transform="translate(102, 26)">
+                            <circle cx="14" cy="18" r="10" fill="#a16244"/>
+                            <circle cx="52" cy="18" r="10" fill="#a16244"/>
+                            <circle cx="33" cy="40" r="24" fill="#b47455"/>
+                            <circle cx="25" cy="38" r="3" fill="#3b1f17"/>
+                            <circle cx="41" cy="38" r="3" fill="#3b1f17"/>
+                            <ellipse cx="33" cy="46" rx="9" ry="6" fill="#f5d5c6"/>
+                            <circle cx="33" cy="44" r="2.5" fill="#3b1f17"/>
+                            <ellipse cx="33" cy="78" rx="22" ry="20" fill="#b47455"/>
+                        </g>
+                        <!-- Floating Heart Between Them -->
+                        <path d="M100 32 C100 32 90 24 90 18 C90 14 94 12 97 15 L100 18 L103 15 C106 12 110 14 110 18 C110 24 100 32 100 32 Z" fill="#ec4876"/>
+                    </svg>
+                </div>
+
+                <h3 class="font-display text-3xl text-rosepink-600 mb-1">Lots of love for you ❤️</h3>
+                <p class="font-cursive text-2xl text-rosepink-500 mb-7">
+                    Once again, Happy Birthday <span class="friend-name">Bestie</span>!
+                </p>
+
+                <button id="replay-btn" class="px-7 py-2.5 rounded-full bg-white border-2 border-rosepink-300 text-rosepink-600 font-bold text-xs shadow-sm hover:bg-rosepink-50 transition">
+                    Replay Surprise ↺
+                </button>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             SUBTLE SCREEN PROGRESS DOTS (BOTTOM)
+             ================================================================= -->
+        <div id="progress-dots" class="absolute bottom-3.5 inset-x-0 z-30 flex items-center justify-center gap-1.5 pointer-events-none">
+            <!-- 8 dots injected by JS -->
+        </div>
+
+        <!-- =================================================================
+             PHOTO LIGHTBOX MODAL (INSIDE APP FRAME)
+             ================================================================= -->
+        <div id="lightbox" class="absolute inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-center justify-center p-5">
+            <div class="relative bg-white p-3 pb-5 rounded-2xl w-full max-w-[340px] shadow-2xl">
+                <button id="close-lightbox" class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-rosepink-500 text-white shadow flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+                <img id="lightbox-img" src="" alt="Memory" class="w-full max-h-[55vh] object-contain rounded-xl bg-rosepink-50">
+                <p id="lightbox-cap" class="font-cursive text-2xl text-center text-rosepink-600 mt-3"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         CREATOR STUDIO / CUSTOMIZE & QR SHARE MODAL
+         ===================================================================== -->
+    <div id="customize-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="bg-white rounded-3xl w-full max-w-md max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 bg-rosepink-50 border-b border-rosepink-100 flex items-center justify-between">
+                <h3 class="font-bold text-rosepink-700 flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Design Her Birthday Gift</span>
+                </h3>
+                <button id="close-customize" class="w-8 h-8 rounded-full hover:bg-rosepink-100 text-rosepink-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-5 flex-1 text-sm">
+                <!-- 0. Quick Import Existing HTML File (Loads all 5 saved photos instantly) -->
+                <div class="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-200 space-y-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-emerald-700">
+                        📂 Load Your Saved File (Index10.html)
+                    </label>
+                    <p class="text-[11px] text-emerald-700/90">
+                        Select your <b>Index10.html</b> here to instantly import all 5 of Renuka's photos, her letter, wishes &amp; passcode into this updated "Today is Your Birthday!" version.
+                    </p>
+                    <input type="file" id="import-existing-html" accept=".html,text/html" class="w-full text-xs text-emerald-800 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-emerald-600 file:text-white file:font-bold cursor-pointer">
+                    <p id="import-status-msg" class="text-[11px] font-bold text-emerald-700 min-h-[14px]"></p>
+                </div>
+
+                <!-- 1. Friend's Name & Subtitle -->
+                <div class="grid grid-cols-1 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-rosepink-600 mb-1">1. Her Name</label>
+                        <input type="text" id="input-name" class="w-full px-3.5 py-2 rounded-xl border border-rosepink-200 focus:outline-none focus:ring-2 focus:ring-rosepink-300" placeholder="e.g. Renuka">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-rosepink-600 mb-1">Birthday Welcome Subtitle</label>
+                        <input type="text" id="input-subtitle" class="w-full px-3.5 py-2 rounded-xl border border-rosepink-200 focus:outline-none focus:ring-2 focus:ring-rosepink-300 text-xs" placeholder="SOMEONE CRAFTED SOMETHING MAGICAL FOR">
+                    </div>
+                </div>
+
+                <!-- 2. Secret 4-Digit Passcode -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-rosepink-600 mb-1">2. Secret 4-Digit Letter Passcode</label>
+                    <input type="text" id="input-passcode" maxlength="4" inputmode="numeric" class="w-full px-3.5 py-2 rounded-xl border border-rosepink-200 focus:outline-none focus:ring-2 focus:ring-rosepink-300 tracking-widest font-bold" placeholder="1234">
+                    <p class="text-[11px] text-stone-400 mt-1">Must be 4 digits (e.g. her birthday DDMM). Default: 1234.</p>
+                </div>
+
+                <!-- 3. Upload 5 Photos (Auto-compressed for fast cloud sharing) -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-rosepink-600 mb-1">3. Upload Her 5 Special Photos</label>
+                    <p class="text-[11px] text-stone-400 mb-2">Photos are automatically compressed so all 5 save &amp; load smoothly.</p>
+                    <div id="photo-upload-slots" class="space-y-2.5">
+                        <!-- 5 individual photo upload rows injected by JS -->
+                    </div>
+                </div>
+
+                <!-- 4. Edit 6 Wish Bubbles -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-rosepink-600 mb-2">4. 6 Rose Bouquet Wish Bubbles</label>
+                    <div id="wish-inputs-container" class="grid grid-cols-2 gap-2">
+                        <!-- 6 wish inputs injected by JS -->
+                    </div>
+                </div>
+
+                <!-- 5. Edit Birthday Letter -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-rosepink-600 mb-1">5. Secret Birthday Letter</label>
+                    <textarea id="input-letter" rows="5" class="w-full px-3.5 py-2 rounded-xl border border-rosepink-200 focus:outline-none focus:ring-2 focus:ring-rosepink-300 text-xs leading-relaxed"></textarea>
+                </div>
+
+                <!-- 6. Upload Custom Birthday Song (Optional) -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-rosepink-600 mb-1">6. Custom Birthday Song (Optional Local Preview)</label>
+                    <input type="file" id="input-song" accept="audio/*" class="w-full text-xs text-stone-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-rosepink-100 file:text-rosepink-700 file:font-semibold">
+                    <p class="text-[11px] text-stone-400 mt-1">Built-in Happy Birthday melody plays automatically in her browser.</p>
+                </div>
+
+                <!-- 7. Publish & Generate Real Working QR Code for Her Phone -->
+                <div id="share-result-panel" class="p-4 rounded-2xl bg-rosepink-50 border-2 border-rosepink-200 space-y-3">
+                    <p class="text-xs font-bold uppercase tracking-wider text-rosepink-700 text-center">📱 Make a Real Link &amp; QR Code for Chrome</p>
+
+                    <ol class="text-[11px] text-rosepink-800 space-y-1.5 list-decimal list-inside bg-white/80 p-3 rounded-xl border border-rosepink-100">
+                        <li>Tap <b>Get Locked Gift (index.html)</b> below. All 5 photos, wishes, letter &amp; passcode are baked inside and editing is permanently removed.</li>
+                        <li>If Preview blocks direct download, tap <b>Copy Full Code</b> or <b>Share / Save File</b> in the box that appears, and save it as <b>index.html</b>.</li>
+                        <li>Upload <b>index.html</b> to a free host like <b>tiiny.host</b> (works on phone) or <b>app.netlify.com/drop</b>, then paste your live link below for a real QR code!</li>
+                    </ol>
+
+                    <!-- Fallback Export Box (Shown immediately when generating Locked Gift) -->
+                    <div id="locked-export-box" class="hidden p-3 rounded-xl bg-white border-2 border-rosepink-300 space-y-2.5">
+                        <p class="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Locked Gift Ready! (Editing Permanently Removed)</span>
+                        </p>
+                        <p class="text-[11px] text-stone-500">
+                            If your phone blocked the automatic download inside Preview, use either button below:
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <button id="copy-locked-html-btn" type="button" class="flex-1 min-w-[130px] px-3 py-2 rounded-xl bg-rosepink-600 text-white font-bold text-xs shadow hover:bg-rosepink-700 active:scale-95 transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-copy"></i>
+                                <span>Copy Full Code</span>
+                            </button>
+                            <button id="share-locked-file-btn" type="button" class="flex-1 min-w-[130px] px-3 py-2 rounded-xl bg-rosepink-100 text-rosepink-700 font-bold text-xs border border-rosepink-200 hover:bg-rosepink-200 active:scale-95 transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-share-from-square"></i>
+                                <span>Share / Save File</span>
+                            </button>
+                        </div>
+                        <p id="export-status-msg" class="text-[11px] font-bold text-rosepink-600 min-h-[16px]"></p>
+                        <textarea id="locked-html-textarea" readonly rows="3" class="w-full p-2 rounded-lg border border-rosepink-200 bg-rosepink-50/40 text-[10px] font-mono text-stone-600 focus:outline-none"></textarea>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label class="text-[11px] font-bold text-rosepink-700">Paste Your Live Hosted Link Here:</label>
+                        <div class="flex gap-2">
+                            <input type="url" id="live-url-input" class="flex-1 px-3 py-2 rounded-xl border border-rosepink-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-rosepink-300" placeholder="https://happy-bday.tiiny.site">
+                            <button id="make-live-qr-btn" type="button" class="px-3.5 py-2 rounded-xl bg-rosepink-600 text-white font-bold text-xs shadow hover:bg-rosepink-700 active:scale-95 transition shrink-0">
+                                Make QR
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="qr-output-wrap" class="hidden text-center space-y-2.5 pt-2 border-t border-rosepink-200/70">
+                        <div id="qr-code-box" class="inline-flex p-3 bg-white rounded-2xl shadow-md border border-rosepink-100 mx-auto"></div>
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <button id="download-qr-btn" type="button" class="px-3.5 py-2 rounded-full bg-rosepink-600 text-white font-bold text-xs shadow hover:bg-rosepink-700 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-download"></i>
+                                <span>Download QR (PNG)</span>
+                            </button>
+                            <button id="copy-link-btn" type="button" class="px-3.5 py-2 rounded-full bg-white border border-rosepink-300 text-rosepink-600 font-bold text-xs shadow-sm hover:bg-rosepink-50 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-link"></i>
+                                <span>Copy Link</span>
+                            </button>
+                        </div>
+                        <p id="copy-confirm-msg" class="text-[11px] font-bold text-emerald-600 h-4"></p>
+                    </div>
+
+                    <button id="preview-readonly-btn" type="button" class="w-full py-2 rounded-xl bg-rosepink-100 text-rosepink-700 font-bold text-xs hover:bg-rosepink-200 transition">
+                        👀 Preview as Birthday Girl (Read-Only)
+                    </button>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-rosepink-50/70 border-t border-rosepink-100 flex items-center justify-between gap-2">
+                <span id="save-msg" class="text-xs font-semibold text-rosepink-600"></span>
+                <button id="download-locked-btn" type="button" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-rosepink-500 to-rosepink-600 text-white font-bold text-xs shadow-md hover:scale-105 active:scale-95 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>Get Locked Gift (index.html)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT LOGIC (STANDALONE BAKED GIFT + 3D BOUQUET + 8-SCREEN FLOW)
+         ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /* -------------------------------------------------------------------
+           1. FIREBASE INITIALIZATION & AUTHENTICATION
+           ------------------------------------------------------------------- */
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        async function initFirebase() {
+            if (!firebaseConfig) return false;
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+                return true;
+            } catch (err) {
+                console.error("Firebase init error:", err);
+                return false;
+            }
+        }
+
+        /* -------------------------------------------------------------------
+           2. APP STATE (SUPPORTS STANDALONE BAKED GIFT & CLOUD SYNC)
+           ------------------------------------------------------------------- */
+        const urlParams = new URLSearchParams(window.location.search);
+        const sharedGiftId = urlParams.get('gift');
+        const bakedGift = window.__BAKED_GIFT__ || null;
+        let isReadOnlyMode = Boolean(sharedGiftId || bakedGift);
+        let generatedShareUrl = '';
+
+        const defaultPhotos = [
+            { src: 'https://placehold.co/400x400/ffe4ec/d6285a?text=Photo+1+%F0%9F%92%96', caption: 'Sweetest smile 💖' },
+            { src: 'https://placehold.co/400x400/ffdce7/b51a48?text=Photo+2+%E2%9C%A8', caption: '✨' },
+            { src: 'https://placehold.co/400x400/fff0f5/ec4876?text=Photo+3+%F0%9F%8C%B8', caption: 'Always glowing 🌸' },
+            { src: 'https://placehold.co/400x400/fecdd9/b51a48?text=Photo+4+%F0%9F%8E%82', caption: 'Birthday Queen 👑' },
+            { src: 'https://placehold.co/400x400/ffe4ec/d6285a?text=Photo+5+%F0%9F%92%95', caption: '💕' }
+        ];
+
+        const defaultWishes = [
+            'HAPPY BIRTHDAY RENUU🤍',
+            'You make beautiful',
+            'You are sunshine ☀️',
+            'Happy Birthday ❤️',
+            "I'm lucky to have friend you",
+            'My favorite person 💕'
+        ];
+
+        let appState = {
+            name: 'RENUKA',
+            subtitle: 'SOMEONE CRAFTED SOMETHING MAGICAL FOR 🩷✨',
+            passcode: '1376',
+            letter: `Happy Birthday to someone truly special! 🎂\n\nYou are such a sweet soul, and I'm so grateful to have you in my life.\n\nYou bring so much warmth and sweetness into every moment. On your special day, I wish you all the happiness, love, and joy that you deserve!\n\nWith love and best wishes,\n💖`,
+            wishes: [...defaultWishes]
+        };
+        let photos = defaultPhotos.map(p => ({ ...p }));
+
+        // If this is a downloaded locked gift file, immediately load her baked data
+        if (bakedGift) {
+            if (bakedGift.name) appState.name = bakedGift.name;
+            if (bakedGift.subtitle) appState.subtitle = bakedGift.subtitle;
+            if (bakedGift.passcode && /^\d{4}$/.test(bakedGift.passcode)) appState.passcode = bakedGift.passcode;
+            if (bakedGift.letter) appState.letter = bakedGift.letter;
+            if (Array.isArray(bakedGift.wishes) && bakedGift.wishes.length === 6) appState.wishes = bakedGift.wishes;
+            if (Array.isArray(bakedGift.photos) && bakedGift.photos.length === 5) {
+                photos = bakedGift.photos.map((p, idx) => ({
+                    src: p.src || defaultPhotos[idx].src,
+                    caption: p.caption || defaultPhotos[idx].caption
+                }));
+            }
+        }
+
+        async function loadGiftFromCloud(giftId) {
+            const loader = document.getElementById('gift-loading-overlay');
+            loader.classList.remove('hidden');
+            loader.classList.add('flex');
+            try {
+                if (!db || !currentUser) return;
+                const giftRef = doc(db, 'artifacts', appId, 'public', 'data', 'gifts', giftId);
+                const snap = await getDoc(giftRef);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    if (data.name) appState.name = data.name;
+                    if (data.subtitle) appState.subtitle = data.subtitle;
+                    if (data.passcode && /^\d{4}$/.test(data.passcode)) appState.passcode = data.passcode;
+                    if (data.letter) appState.letter = data.letter;
+                    if (Array.isArray(data.wishes) && data.wishes.length === 6) appState.wishes = data.wishes;
+                    if (Array.isArray(data.photos) && data.photos.length === 5) {
+                        photos = data.photos.map((p, idx) => ({
+                            src: p.src || defaultPhotos[idx].src,
+                            caption: p.caption || defaultPhotos[idx].caption
+                        }));
+                    }
+                    applyState();
+                }
+            } catch (err) {
+                console.error("Failed to load gift:", err);
+            } finally {
+                loader.classList.add('hidden');
+                loader.classList.remove('flex');
+            }
+        }
+
+        /* -------------------------------------------------------------------
+           3. FLOATING HEARTS, CONFETTI & MUSIC BOX SYNTH
+           ------------------------------------------------------------------- */
+        function initFloatingHearts() {
+            const container = document.getElementById('floating-hearts');
+            const hearts = ['❤', '♥', '♡'];
+            for (let i = 0; i < 18; i++) {
+                const el = document.createElement('span');
+                el.className = 'bg-heart';
+                el.textContent = hearts[i % hearts.length];
+                el.style.left = Math.random() * 94 + '%';
+                el.style.fontSize = (12 + Math.random() * 14) + 'px';
+                el.style.animationDuration = (7 + Math.random() * 8) + 's';
+                el.style.animationDelay = (-Math.random() * 12) + 's';
+                container.appendChild(el);
+            }
+        }
+
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let confettiList = [];
+        let confettiRAF = null;
+
+        function resizeCanvas() {
+            const frame = document.getElementById('app-frame');
+            confettiCanvas.width = frame.clientWidth;
+            confettiCanvas.height = frame.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function burstConfetti(count = 75) {
+            const colors = ['#ec4876', '#fda4ba', '#fbbf24', '#60a5fa', '#a78bfa', '#34d399'];
+            for (let i = 0; i < count; i++) {
+                confettiList.push({
+                    x: confettiCanvas.width * (0.2 + Math.random() * 0.6),
+                    y: confettiCanvas.height * (0.2 + Math.random() * 0.3),
+                    w: 6 + Math.random() * 5,
+                    h: 4 + Math.random() * 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 7,
+                    vy: -3 - Math.random() * 5,
+                    rot: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 12,
+                    alpha: 1
+                });
+            }
+            if (!confettiRAF) animateConfetti();
+        }
+
+        function animateConfetti() {
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiList.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.16;
+                p.rot += p.vRot;
+                p.alpha -= 0.011;
+                cCtx.save();
+                cCtx.globalAlpha = Math.max(0, p.alpha);
+                cCtx.translate(p.x, p.y);
+                cCtx.rotate((p.rot * Math.PI) / 180);
+                cCtx.fillStyle = p.color;
+                cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                cCtx.restore();
+            });
+            confettiList = confettiList.filter(p => p.alpha > 0 && p.y < confettiCanvas.height + 20);
+            if (confettiList.length > 0) {
+                confettiRAF = requestAnimationFrame(animateConfetti);
+            } else {
+                confettiRAF = null;
+                cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+        }
+
+        let audioCtx = null;
+        let musicPlaying = false;
+        let melodyTimer = null;
+        let noteIdx = 0;
+        let customAudio = null;
+
+        const melody = [
+            [261.63, 320], [261.63, 220], [293.66, 520], [261.63, 520], [349.23, 520], [329.63, 950],
+            [261.63, 320], [261.63, 220], [293.66, 520], [261.63, 520], [392.00, 520], [349.23, 950],
+            [261.63, 320], [261.63, 220], [523.25, 520], [440.00, 520], [349.23, 520], [329.63, 520], [293.66, 950],
+            [466.16, 320], [466.16, 220], [440.00, 520], [349.23, 520], [392.00, 520], [349.23, 1050]
+        ];
+
+        function ensureAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playTone(freq, dur, vol = 0.1) {
+            try {
+                ensureAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur / 1000);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + dur / 1000 + 0.02);
+            } catch (e) {}
+        }
+
+        function playChime() {
+            [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => setTimeout(() => playTone(n, 260, 0.12), i * 85));
+        }
+
+        function stepMelody() {
+            if (!musicPlaying || customAudio) return;
+            const [freq, dur] = melody[noteIdx];
+            playTone(freq, dur * 0.9, 0.09);
+            noteIdx = (noteIdx + 1) % melody.length;
+            melodyTimer = setTimeout(stepMelody, dur);
+        }
+
+        function startMusic() {
+            if (musicPlaying) return;
+            musicPlaying = true;
+            document.getElementById('music-icon').className = 'fa-solid fa-volume-high text-sm';
+            if (customAudio) {
+                customAudio.play().catch(() => {});
+            } else {
+                stepMelody();
+            }
+        }
+
+        function stopMusic() {
+            musicPlaying = false;
+            clearTimeout(melodyTimer);
+            document.getElementById('music-icon').className = 'fa-solid fa-volume-xmark text-sm';
+            if (customAudio) customAudio.pause();
+        }
+
+        document.getElementById('music-btn').addEventListener('click', () => {
+            musicPlaying ? stopMusic() : startMusic();
+        });
+
+        /* -------------------------------------------------------------------
+           4. SCREEN NAVIGATION & THREE.JS 3D SHAKING ROSE BOUQUET
+           ------------------------------------------------------------------- */
+        let currentScreen = 1;
+        const totalScreens = 8;
+
+        function renderDots() {
+            const dotsEl = document.getElementById('progress-dots');
+            dotsEl.innerHTML = '';
+            for (let i = 1; i <= totalScreens; i++) {
+                const dot = document.createElement('span');
+                dot.className = `h-1.5 rounded-full transition-all duration-300 ${i === currentScreen ? 'w-5 bg-rosepink-500' : 'w-1.5 bg-rosepink-300/60'}`;
+                dotsEl.appendChild(dot);
+            }
+        }
+
+        function goToScreen(num) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(`screen-${num}`);
+            if (target) target.classList.add('active');
+            currentScreen = num;
+            renderDots();
+
+            if (num === 5) {
+                resizeBouquet3D();
+                triggerBouquetShake();
+            }
+
+            if (num !== 4) {
+                document.getElementById('candle-dim-overlay').classList.add('opacity-0');
+            }
+        }
+        window.goToScreen = goToScreen;
+
+        let bScene, bCamera, bRenderer, bouquetGroup, petalParticles = [];
+        let bShakeTime = 0;
+        let bIsDragging = false;
+        let bPrevX = 0, bPrevY = 0;
+        let bTargetRotY = 0, bTargetRotX = 0.12;
+
+        function createRose3D(colorHex, scale = 1) {
+            const rose = new THREE.Group();
+            const matOuter = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.45, metalness: 0.08 });
+            const matInner = new THREE.MeshStandardMaterial({ color: new THREE.Color(colorHex).offsetHSL(0, 0.05, -0.08), roughness: 0.4 });
+
+            const bud = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), matInner);
+            bud.scale.set(1, 1.25, 1);
+            rose.add(bud);
+
+            for (let i = 0; i < 5; i++) {
+                const p = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), matInner);
+                const angle = (i / 5) * Math.PI * 2;
+                p.scale.set(1.1, 1.3, 0.45);
+                p.position.set(Math.cos(angle) * 0.14, 0.02, Math.sin(angle) * 0.14);
+                p.rotation.y = -angle;
+                p.rotation.x = 0.25;
+                rose.add(p);
+            }
+
+            for (let i = 0; i < 7; i++) {
+                const p = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 8), matOuter);
+                const angle = (i / 7) * Math.PI * 2 + 0.3;
+                p.scale.set(1.2, 1.35, 0.42);
+                p.position.set(Math.cos(angle) * 0.26, -0.02, Math.sin(angle) * 0.26);
+                p.rotation.y = -angle;
+                p.rotation.x = 0.48;
+                rose.add(p);
+            }
+
+            rose.scale.setScalar(scale);
+            return rose;
+        }
+
+        function initBouquet3D() {
+            const container = document.getElementById('bouquet-3d-wrap');
+            if (!container || typeof THREE === 'undefined') return;
+
+            bScene = new THREE.Scene();
+            bCamera = new THREE.PerspectiveCamera(42, (container.clientWidth || 320) / (container.clientHeight || 310), 0.1, 100);
+            bCamera.position.set(0, 0.6, 5.2);
+
+            bRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            bRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            bRenderer.setSize(container.clientWidth || 320, container.clientHeight || 310);
+            container.innerHTML = '';
+            container.appendChild(bRenderer.domElement);
+
+            const ambient = new THREE.AmbientLight(0xfff0f5, 0.95);
+            bScene.add(ambient);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight.position.set(3, 5, 4);
+            bScene.add(dirLight);
+            const pinkRim = new THREE.PointLight(0xfda4ba, 0.8, 12);
+            pinkRim.position.set(-3, 2, 3);
+            bScene.add(pinkRim);
+
+            bouquetGroup = new THREE.Group();
+            bScene.add(bouquetGroup);
+
+            const wrapMat = new THREE.MeshStandardMaterial({ color: 0xffe4ec, roughness: 0.65, side: THREE.DoubleSide });
+            const wrapOuter = new THREE.Mesh(new THREE.ConeGeometry(1.18, 2.35, 24, 1, true), wrapMat);
+            wrapOuter.rotation.x = Math.PI;
+            wrapOuter.position.y = -0.75;
+            bouquetGroup.add(wrapOuter);
+
+            const wrapInnerMat = new THREE.MeshStandardMaterial({ color: 0xfff5f8, roughness: 0.7, side: THREE.DoubleSide });
+            const wrapInner = new THREE.Mesh(new THREE.ConeGeometry(1.06, 2.2, 24, 1, true), wrapInnerMat);
+            wrapInner.rotation.x = Math.PI;
+            wrapInner.position.y = -0.68;
+            bouquetGroup.add(wrapInner);
+
+            const ribbonMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.3, metalness: 0.15 });
+            const band = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.08, 10, 24), ribbonMat);
+            band.rotation.x = Math.PI / 2;
+            band.position.y = -1.05;
+            bouquetGroup.add(band);
+
+            const bowL = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.065, 8, 16), ribbonMat);
+            bowL.position.set(-0.22, -1.05, 0.45);
+            bowL.rotation.set(0.2, 0.4, 0.3);
+            bouquetGroup.add(bowL);
+
+            const bowR = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.065, 8, 16), ribbonMat);
+            bowR.position.set(0.22, -1.05, 0.45);
+            bowR.rotation.set(0.2, -0.4, -0.3);
+            bouquetGroup.add(bowR);
+
+            const stemMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.6 });
+            const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.5 });
+            for (let i = 0; i < 8; i++) {
+                const angle = (i / 8) * Math.PI * 2;
+                const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 6), leafMat);
+                leaf.scale.set(1.4, 0.2, 0.65);
+                leaf.position.set(Math.cos(angle) * 0.95, 0.32, Math.sin(angle) * 0.95);
+                leaf.rotation.y = -angle;
+                leaf.rotation.z = -0.45;
+                bouquetGroup.add(leaf);
+            }
+
+            const rosePalette = [0xe11d48, 0xf43f5e, 0xfda4ba, 0xfb7185, 0xbe123c, 0xf9a8d4];
+            const rosePositions = [
+                [0, 0.95, 0, 1.05], [0.48, 0.78, 0.25, 0.95], [-0.48, 0.78, 0.25, 0.95],
+                [0, 0.76, 0.52, 0.98], [0.46, 0.74, -0.32, 0.92], [-0.46, 0.74, -0.32, 0.92],
+                [0, 0.72, -0.52, 0.92], [0.82, 0.48, 0.05, 0.88], [-0.82, 0.48, 0.05, 0.88],
+                [0.52, 0.45, 0.66, 0.88], [-0.52, 0.45, 0.66, 0.88], [0.52, 0.45, -0.62, 0.85],
+                [-0.52, 0.45, -0.62, 0.85]
+            ];
+
+            rosePositions.forEach(([x, y, z, s], idx) => {
+                const rose = createRose3D(rosePalette[idx % rosePalette.length], s);
+                rose.position.set(x, y, z);
+                rose.lookAt(x * 2, y + 1.8, z * 2);
+                bouquetGroup.add(rose);
+
+                const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.025, 1.6, 6), stemMat);
+                stem.position.set(x * 0.4, y - 0.85, z * 0.4);
+                bouquetGroup.add(stem);
+            });
+
+            const sparkleMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            for (let i = 0; i < 22; i++) {
+                const dot = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), sparkleMat);
+                const a = Math.random() * Math.PI * 2;
+                const r = 0.35 + Math.random() * 0.75;
+                dot.position.set(Math.cos(a) * r, 0.55 + Math.random() * 0.55, Math.sin(a) * r);
+                bouquetGroup.add(dot);
+            }
+
+            let pointerDownPos = { x: 0, y: 0 };
+            const onDown = (x, y) => { bIsDragging = true; bPrevX = x; bPrevY = y; pointerDownPos = { x, y }; };
+            const onMove = (x, y) => {
+                if (!bIsDragging) return;
+                bTargetRotY += (x - bPrevX) * 0.012;
+                bTargetRotX = Math.max(-0.35, Math.min(0.55, bTargetRotX + (y - bPrevY) * 0.008));
+                bPrevX = x; bPrevY = y;
+            };
+            const onUp = (x, y) => {
+                if (!bIsDragging) return;
+                bIsDragging = false;
+                if (Math.hypot(x - pointerDownPos.x, y - pointerDownPos.y) < 10) triggerBouquetShake();
+            };
+
+            container.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+            window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', (e) => onUp(e.clientX, e.clientY));
+            container.addEventListener('touchstart', (e) => { if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            container.addEventListener('touchmove', (e) => { if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+            container.addEventListener('touchend', (e) => { const t = e.changedTouches[0]; if (t) onUp(t.clientX, t.clientY); });
+
+            animateBouquet3D();
+        }
+
+        function resizeBouquet3D() {
+            const container = document.getElementById('bouquet-3d-wrap');
+            if (!container || !bRenderer || !bCamera) return;
+            const w = container.clientWidth || 320;
+            const h = container.clientHeight || 310;
+            bCamera.aspect = w / h;
+            bCamera.updateProjectionMatrix();
+            bRenderer.setSize(w, h);
+        }
+        window.addEventListener('resize', resizeBouquet3D);
+
+        function spawn3DPetals(count = 26) {
+            if (!bScene) return;
+            const colors = [0xe11d48, 0xfda4ba, 0xfb7185, 0xffe4ec];
+            for (let i = 0; i < count; i++) {
+                const pMat = new THREE.MeshBasicMaterial({ color: colors[i % colors.length], side: THREE.DoubleSide, transparent: true, opacity: 0.95 });
+                const petal = new THREE.Mesh(new THREE.CircleGeometry(0.09 + Math.random() * 0.06, 6), pMat);
+                petal.position.set((Math.random() - 0.5) * 1.4, 0.7 + Math.random() * 0.5, (Math.random() - 0.5) * 1.4);
+                petal.userData = { vx: (Math.random() - 0.5) * 0.055, vy: 0.03 + Math.random() * 0.045, vz: (Math.random() - 0.5) * 0.055, rx: (Math.random() - 0.5) * 0.14, ry: (Math.random() - 0.5) * 0.14, life: 1 };
+                bScene.add(petal);
+                petalParticles.push(petal);
+            }
+        }
+
+        function triggerBouquetShake() {
+            bShakeTime = 1.0;
+            spawn3DPetals(28);
+            playTone(659.25, 130, 0.08);
+            setTimeout(() => playTone(880, 150, 0.07), 90);
+        }
+
+        document.getElementById('shake-bouquet-btn').addEventListener('click', triggerBouquetShake);
+
+        document.querySelectorAll('.wish-bubble').forEach(bubble => {
+            bubble.addEventListener('click', () => {
+                bubble.classList.add('popped');
+                playTone(783.99, 120, 0.07);
+                setTimeout(() => bubble.classList.remove('popped'), 650);
+            });
+        });
+
+        function animateBouquet3D() {
+            requestAnimationFrame(animateBouquet3D);
+            if (!bRenderer || !bScene || !bCamera || !bouquetGroup) return;
+
+            const t = performance.now() * 0.0018;
+            let swayZ = Math.sin(t) * 0.07;
+            let swayY = Math.sin(t * 0.7) * 0.08;
+
+            if (bShakeTime > 0) {
+                const shake = Math.sin(bShakeTime * 36) * 0.28 * bShakeTime;
+                swayZ += shake;
+                bouquetGroup.scale.setScalar(1 + Math.sin(bShakeTime * 18) * 0.06 * bShakeTime);
+                bShakeTime = Math.max(0, bShakeTime - 0.025);
+            } else {
+                bouquetGroup.scale.setScalar(1);
+            }
+
+            if (!bIsDragging) bTargetRotY += 0.004;
+            bouquetGroup.rotation.y += (bTargetRotY - bouquetGroup.rotation.y) * 0.1;
+            bouquetGroup.rotation.x += (bTargetRotX - bouquetGroup.rotation.x) * 0.1;
+            bouquetGroup.rotation.z = swayZ;
+            bouquetGroup.position.y = swayY;
+
+            for (let i = petalParticles.length - 1; i >= 0; i--) {
+                const p = petalParticles[i];
+                p.position.x += p.userData.vx;
+                p.position.y += p.userData.vy;
+                p.position.z += p.userData.vz;
+                p.userData.vy -= 0.0022;
+                p.rotation.x += p.userData.rx;
+                p.rotation.y += p.userData.ry;
+                p.userData.life -= 0.014;
+                p.material.opacity = Math.max(0, p.userData.life);
+                if (p.userData.life <= 0) {
+                    bScene.remove(p);
+                    petalParticles.splice(i, 1);
+                }
+            }
+
+            bRenderer.render(bScene, bCamera);
+        }
+
+        /* -------------------------------------------------------------------
+           5. SCREEN 1: TODAY IS YOUR BIRTHDAY WELCOME
+           ------------------------------------------------------------------- */
+        document.getElementById('peek-now-btn').addEventListener('click', () => {
+            startMusic();
+            burstConfetti(70);
+            goToScreen(2);
+        });
+
+        /* -------------------------------------------------------------------
+           6. SCREEN 2: PLAYFUL DODGING "NO" BUTTON
+           ------------------------------------------------------------------- */
+        document.getElementById('yes-btn').addEventListener('click', () => {
+            burstConfetti(50);
+            goToScreen(3);
+        });
+
+        const noBtn = document.getElementById('no-btn');
+        function dodgeNoButton(e) {
+            if (e) e.preventDefault();
+            const arena = document.getElementById('question-arena');
+            const maxX = Math.max(40, arena.clientWidth - noBtn.offsetWidth - 16);
+            const maxY = Math.max(20, arena.clientHeight - noBtn.offsetHeight);
+            const randX = Math.floor((Math.random() - 0.5) * maxX);
+            const randY = Math.floor((Math.random() - 0.5) * maxY * 2.2);
+            noBtn.style.transform = `translate(${randX}px, ${randY}px)`;
+        }
+        noBtn.addEventListener('mouseenter', dodgeNoButton);
+        noBtn.addEventListener('touchstart', dodgeNoButton, { passive: false });
+        noBtn.addEventListener('click', dodgeNoButton);
+
+        /* -------------------------------------------------------------------
+           7. SCREEN 3: POP ALL 4 BALLOONS
+           ------------------------------------------------------------------- */
+        let poppedCount = 0;
+
+        function spawnHeartBurst(parentEl) {
+            for (let i = 0; i < 8; i++) {
+                const h = document.createElement('span');
+                h.className = 'burst-heart';
+                h.textContent = ['💖', '💕', '✨'][i % 3];
+                const angle = (Math.PI * 2 * i) / 8;
+                const dist = 35 + Math.random() * 25;
+                h.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+                h.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+                parentEl.appendChild(h);
+                setTimeout(() => h.remove(), 800);
+            }
+        }
+
+        document.querySelectorAll('.balloon-slot').forEach(slot => {
+            const btn = slot.querySelector('.balloon-btn');
+            const word = slot.querySelector('.revealed-word');
+            btn.addEventListener('click', () => {
+                if (btn.classList.contains('hidden')) return;
+                btn.classList.add('hidden');
+                word.classList.remove('hidden');
+                word.classList.add('word-reveal');
+                spawnHeartBurst(slot);
+                playTone(587.33 + poppedCount * 90, 180, 0.11);
+                poppedCount++;
+                if (poppedCount === 4) {
+                    setTimeout(() => {
+                        document.getElementById('balloon-complete').classList.remove('hidden');
+                        document.getElementById('balloon-complete').classList.add('flex');
+                        burstConfetti(70);
+                    }, 400);
+                }
+            });
+        });
+
+        /* -------------------------------------------------------------------
+           8. SCREEN 4: BLOW THE CANDLE
+           ------------------------------------------------------------------- */
+        let candleBlown = false;
+        document.getElementById('blow-cake-trigger').addEventListener('click', () => {
+            if (candleBlown) return;
+            candleBlown = true;
+            document.getElementById('single-flame').classList.add('out');
+            document.getElementById('smoke-1').classList.add('rise');
+            document.getElementById('smoke-2').classList.add('rise');
+            document.getElementById('candle-dim-overlay').classList.remove('opacity-0');
+            document.getElementById('candle-heading').classList.add('opacity-0');
+            document.getElementById('candle-sub').classList.add('opacity-0');
+            const wishContent = document.getElementById('wish-overlay-content');
+            wishContent.classList.remove('hidden');
+            wishContent.classList.add('flex');
+            playChime();
+            burstConfetti(90);
+        });
+
+        /* -------------------------------------------------------------------
+           9. SCREEN 6: 5 SPECIAL PHOTOS POLAROID GALLERY
+           ------------------------------------------------------------------- */
+        function renderFivePhotos() {
+            const grid = document.getElementById('five-photo-grid');
+            grid.innerHTML = '';
+            photos.forEach((photo, idx) => {
+                const card = document.createElement('div');
+                const isFifth = idx === 4;
+                card.className = `bg-white p-2 pb-3 rounded-xl shadow-md border border-rosepink-200 cursor-pointer hover:scale-[1.03] transition ${isFifth ? 'col-span-2 w-1/2 mx-auto' : ''}`;
+                card.innerHTML = `
+                    <div class="aspect-square w-full rounded-lg overflow-hidden bg-rosepink-50">
+                        <img src="${photo.src}" alt="${photo.caption}" class="w-full h-full object-cover">
+                    </div>
+                    <p class="font-cursive text-base text-rosepink-600 mt-1.5 truncate">${photo.caption}</p>
+                `;
+                card.addEventListener('click', () => {
+                    document.getElementById('lightbox-img').src = photo.src;
+                    document.getElementById('lightbox-cap').textContent = photo.caption;
+                    document.getElementById('lightbox').classList.remove('hidden');
+                });
+                grid.appendChild(card);
+            });
+        }
+
+        document.getElementById('close-lightbox').addEventListener('click', () => {
+            document.getElementById('lightbox').classList.add('hidden');
+        });
+        document.getElementById('lightbox').addEventListener('click', (e) => {
+            if (e.target.id === 'lightbox') document.getElementById('lightbox').classList.add('hidden');
+        });
+
+        /* -------------------------------------------------------------------
+           10. SCREEN 7: ENVELOPE -> STRICT PASSCODE LOCK -> TYPEWRITER LETTER
+           ------------------------------------------------------------------- */
+        const step7a = document.getElementById('step-7a');
+        const step7b = document.getElementById('step-7b');
+        const step7c = document.getElementById('step-7c');
+        const pinBoxes = document.querySelectorAll('.pin-box');
+        const passcodeBoxesWrap = document.getElementById('passcode-boxes');
+        const passcodeStatus = document.getElementById('passcode-status');
+
+        let enteredPin = '';
+        let pinLockedBusy = false;
+
+        // Tapping the envelope ALWAYS opens the Passcode Lock (Step 7B)
+        document.getElementById('envelope-btn').addEventListener('click', () => {
+            step7a.classList.add('hidden');
+            step7b.classList.remove('hidden');
+            step7b.classList.add('flex');
+            enteredPin = '';
+            updatePinDisplay();
+        });
+
+        function updatePinDisplay() {
+            pinBoxes.forEach((box, idx) => {
+                box.textContent = enteredPin[idx] || '';
+                box.classList.remove('bg-red-500');
+                box.classList.add('bg-rosepink-500');
+            });
+        }
+
+        function handlePinDigit(digit) {
+            if (pinLockedBusy || enteredPin.length >= 4) return;
+            enteredPin += digit;
+            playTone(660, 70, 0.06);
+            updatePinDisplay();
+
+            if (enteredPin.length === 4) {
+                validatePasscode();
+            }
+        }
+
+        function validatePasscode() {
+            pinLockedBusy = true;
+            if (enteredPin === appState.passcode) {
+                // CORRECT PASSCODE
+                passcodeStatus.textContent = 'Unlocked! ✨';
+                passcodeStatus.className = 'text-xs text-emerald-600 font-bold h-5 mb-4';
+                document.getElementById('golden-key').classList.add('key-unlocking');
+                document.getElementById('padlock-shackle').style.transform = 'translateY(-8px)';
+                playChime();
+                burstConfetti(100);
+
+                setTimeout(() => {
+                    step7b.classList.add('hidden');
+                    step7b.classList.remove('flex');
+                    step7c.classList.remove('hidden');
+                    step7c.classList.add('flex');
+                    startTypewriter();
+                    pinLockedBusy = false;
+                }, 750);
+            } else {
+                // STRICT WRONG PASSCODE HANDLING: Shake, flash red, block opening, clear after 600ms
+                passcodeStatus.textContent = 'Wrong passcode! Try again 💔';
+                passcodeStatus.className = 'text-xs text-red-600 font-bold h-5 mb-4';
+                pinBoxes.forEach(b => {
+                    b.classList.remove('bg-rosepink-500');
+                    b.classList.add('bg-red-500');
+                });
+                passcodeBoxesWrap.classList.remove('shake-error');
+                void passcodeBoxesWrap.offsetWidth;
+                passcodeBoxesWrap.classList.add('shake-error');
+                playTone(190, 260, 0.12);
+
+                setTimeout(() => {
+                    enteredPin = '';
+                    updatePinDisplay();
+                    passcodeStatus.textContent = 'Something special is waiting for you';
+                    passcodeStatus.className = 'text-xs text-rosepink-500 font-medium h-5 mb-4';
+                    pinLockedBusy = false;
+                }, 600);
+            }
+        }
+
+        document.querySelectorAll('.keypad-btn').forEach(btn => {
+            btn.addEventListener('click', () => handlePinDigit(btn.dataset.num));
+        });
+        document.getElementById('keypad-back').addEventListener('click', () => {
+            if (pinLockedBusy) return;
+            enteredPin = enteredPin.slice(0, -1);
+            updatePinDisplay();
+        });
+        document.getElementById('keypad-clear').addEventListener('click', () => {
+            if (pinLockedBusy) return;
+            enteredPin = '';
+            updatePinDisplay();
+        });
+
+        // Keyboard support for passcode entry on desktop
+        window.addEventListener('keydown', (e) => {
+            if (currentScreen === 7 && !step7b.classList.contains('hidden')) {
+                if (/^\d$/.test(e.key)) handlePinDigit(e.key);
+                else if (e.key === 'Backspace' && !pinLockedBusy) {
+                    enteredPin = enteredPin.slice(0, -1);
+                    updatePinDisplay();
+                }
+            }
+        });
+
+        // Typewriter Animation for Step 7C
+        let typeTimer = null;
+        function startTypewriter() {
+            clearInterval(typeTimer);
+            const target = document.getElementById('typewriter-letter');
+            const text = appState.letter;
+            let i = 0;
+            target.textContent = '';
+            target.classList.add('typing-cursor');
+            typeTimer = setInterval(() => {
+                target.textContent += text.charAt(i);
+                i++;
+                target.scrollTop = target.scrollHeight;
+                if (i >= text.length) {
+                    clearInterval(typeTimer);
+                    target.classList.remove('typing-cursor');
+                }
+            }, 28);
+        }
+
+        /* -------------------------------------------------------------------
+           11. SCREEN 8: TAP THE GIFT 3 TIMES & REPLAY
+           ------------------------------------------------------------------- */
+        let giftTaps = 0;
+        const giftBtn = document.getElementById('gift-box-btn');
+        const giftBadge = document.getElementById('gift-tap-badge');
+
+        giftBtn.addEventListener('click', () => {
+            giftTaps++;
+            giftBtn.classList.remove('gift-bounce');
+            void giftBtn.offsetWidth;
+            giftBtn.classList.add('gift-bounce');
+            playTone(520 + giftTaps * 110, 150, 0.1);
+
+            if (giftTaps < 3) {
+                giftBadge.textContent = giftTaps + 1;
+            } else {
+                burstConfetti(130);
+                playChime();
+                document.getElementById('gift-stage').classList.add('hidden');
+                const finalReveal = document.getElementById('final-reveal');
+                finalReveal.classList.remove('hidden');
+                finalReveal.classList.add('flex');
+            }
+        });
+
+        // Replay Surprise resets interactive states cleanly
+        document.getElementById('replay-btn').addEventListener('click', () => {
+            // Reset Balloons
+            poppedCount = 0;
+            document.querySelectorAll('.balloon-slot').forEach(slot => {
+                slot.querySelector('.balloon-btn').classList.remove('hidden');
+                slot.querySelector('.revealed-word').classList.add('hidden');
+            });
+            document.getElementById('balloon-complete').classList.add('hidden');
+            document.getElementById('balloon-complete').classList.remove('flex');
+
+            // Reset Candle
+            candleBlown = false;
+            document.getElementById('single-flame').classList.remove('out');
+            document.getElementById('smoke-1').classList.remove('rise');
+            document.getElementById('smoke-2').classList.remove('rise');
+            document.getElementById('candle-heading').classList.remove('opacity-0');
+            document.getElementById('candle-sub').classList.remove('opacity-0');
+            document.getElementById('wish-overlay-content').classList.add('hidden');
+            document.getElementById('wish-overlay-content').classList.remove('flex');
+
+            // Reset Letter & Lock
+            step7a.classList.remove('hidden');
+            step7b.classList.add('hidden');
+            step7b.classList.remove('flex');
+            step7c.classList.add('hidden');
+            step7c.classList.remove('flex');
+            document.getElementById('golden-key').classList.remove('key-unlocking');
+            document.getElementById('padlock-shackle').style.transform = '';
+            enteredPin = '';
+            updatePinDisplay();
+
+            // Reset Gift
+            giftTaps = 0;
+            giftBadge.textContent = '1';
+            document.getElementById('gift-stage').classList.remove('hidden');
+            document.getElementById('final-reveal').classList.add('hidden');
+            document.getElementById('final-reveal').classList.remove('flex');
+
+            // Reset No button position
+            noBtn.style.transform = '';
+
+            goToScreen(1);
+        });
+
+        /* -------------------------------------------------------------------
+           12. CREATOR STUDIO MODAL (UPLOAD 5 PHOTOS, DOWNLOAD LOCKED GIFT & QR)
+           ------------------------------------------------------------------- */
+        const customizeModal = document.getElementById('customize-modal');
+        const customizeBtn = document.getElementById('customize-btn');
+
+        // Hide all creator/editing controls when in Read-Only Viewer Mode
+        function enforceReadOnlyUI() {
+            const topControls = document.getElementById('creator-top-controls');
+            const uploadBtn = document.getElementById('open-photos-upload-btn');
+            if (isReadOnlyMode) {
+                if (topControls) topControls.classList.add('hidden');
+                if (uploadBtn) uploadBtn.classList.add('hidden');
+                if (customizeModal) customizeModal.classList.add('hidden');
+            } else {
+                if (topControls) topControls.classList.remove('hidden');
+                if (uploadBtn) uploadBtn.classList.remove('hidden');
+            }
+        }
+
+        // Resize & compress uploaded photos so all 5 save cleanly into the locked gift file
+        function compressImageFile(file, maxSize = 600, quality = 0.78) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Failed to read image file'));
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Failed to load image'));
+                    img.onload = () => {
+                        let { width, height } = img;
+                        if (width > height && width > maxSize) {
+                            height = Math.round((height * maxSize) / width);
+                            width = maxSize;
+                        } else if (height > maxSize) {
+                            width = Math.round((width * maxSize) / height);
+                            height = maxSize;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderPhotoUploadSlots() {
+            const container = document.getElementById('photo-upload-slots');
+            container.innerHTML = '';
+            photos.forEach((photo, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2.5 p-2 rounded-xl bg-rosepink-50/70 border border-rosepink-100';
+                row.innerHTML = `
+                    <img src="${photo.src}" class="w-12 h-12 rounded-lg object-cover border border-rosepink-200 shrink-0">
+                    <div class="flex-1 min-w-0 space-y-1">
+                        <input type="text" data-idx="${idx}" value="${photo.caption}" class="cap-input w-full text-xs px-2 py-1 rounded-lg border border-rosepink-200 bg-white" placeholder="Photo ${idx + 1} caption">
+                        <label class="inline-block cursor-pointer text-[11px] font-bold text-rosepink-600 hover:underline">
+                            Choose Photo ${idx + 1}
+                            <input type="file" accept="image/*" data-idx="${idx}" class="photo-file-input hidden">
+                        </label>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            container.querySelectorAll('.cap-input').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    photos[parseInt(e.target.dataset.idx)].caption = e.target.value;
+                    renderFivePhotos();
+                });
+            });
+
+            container.querySelectorAll('.photo-file-input').forEach(inp => {
+                inp.addEventListener('change', async (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const idx = parseInt(e.target.dataset.idx);
+                    try {
+                        const compressed = await compressImageFile(file);
+                        photos[idx].src = compressed;
+                        renderFivePhotos();
+                        renderPhotoUploadSlots();
+                    } catch (err) {
+                        console.error('Photo compression error:', err);
+                    }
+                });
+            });
+        }
+
+        function renderWishInputs() {
+            const container = document.getElementById('wish-inputs-container');
+            container.innerHTML = '';
+            appState.wishes.forEach((w, idx) => {
+                const inp = document.createElement('input');
+                inp.type = 'text';
+                inp.value = w;
+                inp.dataset.wishInput = idx;
+                inp.className = 'px-2.5 py-1.5 rounded-xl border border-rosepink-200 text-xs focus:outline-none focus:ring-2 focus:ring-rosepink-300';
+                inp.placeholder = `Wish ${idx + 1}`;
+                inp.addEventListener('input', (e) => {
+                    appState.wishes[idx] = e.target.value;
+                    applyState();
+                });
+                container.appendChild(inp);
+            });
+        }
+
+        function openCustomize() {
+            if (isReadOnlyMode || !customizeModal) return;
+            document.getElementById('input-name').value = appState.name;
+            document.getElementById('input-subtitle').value = appState.subtitle;
+            document.getElementById('input-passcode').value = appState.passcode;
+            document.getElementById('input-letter').value = appState.letter;
+            renderPhotoUploadSlots();
+            renderWishInputs();
+            customizeModal.classList.remove('hidden');
+        }
+
+        function syncInputsToState() {
+            const nameEl = document.getElementById('input-name');
+            const subEl = document.getElementById('input-subtitle');
+            const codeEl = document.getElementById('input-passcode');
+            const letterEl = document.getElementById('input-letter');
+            if (!nameEl) return;
+            appState.name = nameEl.value.trim() || 'Bestie';
+            appState.subtitle = subEl.value.trim() || 'SOMEONE CRAFTED SOMETHING MAGICAL FOR';
+            const newCode = codeEl.value.trim();
+            if (/^\d{4}$/.test(newCode)) appState.passcode = newCode;
+            appState.letter = letterEl.value.trim() || appState.letter;
+            applyState();
+        }
+
+        function applyState() {
+            document.querySelectorAll('.friend-name').forEach(el => el.textContent = appState.name);
+            const subEl = document.getElementById('welcome-subtitle');
+            if (subEl) subEl.textContent = appState.subtitle;
+            document.title = `Happy Birthday, ${appState.name}! ✨💖`;
+            document.querySelectorAll('.wish-bubble').forEach(b => {
+                const idx = parseInt(b.dataset.wishIdx);
+                if (appState.wishes[idx]) b.textContent = appState.wishes[idx];
+            });
+            enforceReadOnlyUI();
+            renderFivePhotos();
+        }
+
+        // Build a standalone, permanently locked index.html with her 5 photos, wishes, letter & passcode baked in
+        function buildLockedGiftHTML() {
+            syncInputsToState();
+            const clone = document.documentElement.cloneNode(true);
+            // Permanently remove all creator/editing UI & preview-only scripts from the exported file
+            ['customize-modal', 'creator-top-controls', 'open-photos-upload-btn'].forEach(id => {
+                const el = clone.querySelector('#' + id);
+                if (el) el.remove();
+            });
+            clone.querySelectorAll('[data-bard-client-injected="true"], script[src*="apis.google.com"], iframe').forEach(el => el.remove());
+
+            // Clear dynamically generated containers so they initialize cleanly on load (and avoid duplicate base64 photos)
+            ['floating-hearts', 'bouquet-3d-wrap', 'progress-dots', 'five-photo-grid'].forEach(id => {
+                const el = clone.querySelector('#' + id);
+                if (el) el.innerHTML = '';
+            });
+
+            // Ensure the exported file always opens on Screen 1
+            clone.querySelectorAll('.screen').forEach((s, idx) => {
+                s.classList.toggle('active', idx === 0);
+            });
+
+            // Bake her 5 photos, wishes, letter, and passcode directly into <head>
+            const bakedData = {
+                name: appState.name,
+                subtitle: appState.subtitle,
+                passcode: appState.passcode,
+                letter: appState.letter,
+                wishes: appState.wishes,
+                photos: photos
+            };
+            const safeJson = JSON.stringify(bakedData).replace(/<\/script>/gi, '<\\/script>');
+            const dataScript = document.createElement('script');
+            dataScript.textContent = `window.__BAKED_GIFT__ = ${safeJson};`;
+            const cloneHead = clone.querySelector('head');
+            if (cloneHead) cloneHead.appendChild(dataScript);
+
+            return '<!DOCTYPE html>\n' + clone.outerHTML;
+        }
+
+        // Creator Studio Modal Open/Close & Custom Song Listeners
+        customizeBtn?.addEventListener('click', openCustomize);
+        document.getElementById('open-photos-upload-btn')?.addEventListener('click', openCustomize);
+
+        // Quick Import existing Index10.html to pull in all 5 saved photos & text instantly
+        document.getElementById('import-existing-html')?.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            const statusEl = document.getElementById('import-status-msg');
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const text = ev.target.result;
+                    const marker = 'window.__BAKED_GIFT__ = ';
+                    const start = text.indexOf(marker);
+                    if (start === -1) {
+                        statusEl.textContent = 'Could not find saved gift data in that file.';
+                        return;
+                    }
+                    const jsonStart = start + marker.length;
+                    const jsonEnd = text.indexOf(';</scr' + 'ipt>', jsonStart);
+                    if (jsonEnd === -1) {
+                        statusEl.textContent = 'Could not parse saved gift data.';
+                        return;
+                    }
+                    const imported = JSON.parse(text.slice(jsonStart, jsonEnd));
+                    if (imported.name) appState.name = imported.name;
+                    if (imported.subtitle) appState.subtitle = imported.subtitle;
+                    if (imported.passcode && /^\d{4}$/.test(imported.passcode)) appState.passcode = imported.passcode;
+                    if (imported.letter) appState.letter = imported.letter;
+                    if (Array.isArray(imported.wishes) && imported.wishes.length === 6) appState.wishes = imported.wishes;
+                    if (Array.isArray(imported.photos) && imported.photos.length === 5) {
+                        photos = imported.photos.map((p, idx) => ({
+                            src: p.src || defaultPhotos[idx].src,
+                            caption: p.caption || defaultPhotos[idx].caption
+                        }));
+                    }
+                    document.getElementById('input-name').value = appState.name;
+                    document.getElementById('input-subtitle').value = appState.subtitle;
+                    document.getElementById('input-passcode').value = appState.passcode;
+                    document.getElementById('input-letter').value = appState.letter;
+                    renderPhotoUploadSlots();
+                    renderWishInputs();
+                    applyState();
+                    statusEl.textContent = '✓ Imported all 5 photos, wishes, letter & passcode! Tap "Get Locked Gift (index.html)" below.';
+                } catch (err) {
+                    console.error('Import error:', err);
+                    statusEl.textContent = 'Error reading file. Please make sure it is your exported Index10.html.';
+                }
+            };
+            reader.readAsText(file);
+        });
+        document.getElementById('close-customize')?.addEventListener('click', () => {
+            syncInputsToState();
+            if (customizeModal) customizeModal.classList.add('hidden');
+        });
+        customizeModal?.addEventListener('click', (e) => {
+            if (e.target === customizeModal) {
+                syncInputsToState();
+                customizeModal.classList.add('hidden');
+            }
+        });
+        document.getElementById('input-song')?.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const songUrl = URL.createObjectURL(file);
+            if (customAudio) customAudio.pause();
+            customAudio = new Audio(songUrl);
+            customAudio.loop = true;
+            if (musicPlaying) {
+                clearTimeout(melodyTimer);
+                customAudio.play().catch(() => {});
+            }
+        });
+
+        // Download Standalone Locked Gift File (index.html) + Mobile Fallbacks
+        let lastLockedHtml = '';
+
+        document.getElementById('download-locked-btn')?.addEventListener('click', () => {
+            const saveMsg = document.getElementById('save-msg');
+            const exportBox = document.getElementById('locked-export-box');
+            const exportTextarea = document.getElementById('locked-html-textarea');
+            const exportStatus = document.getElementById('export-status-msg');
+
+            try {
+                lastLockedHtml = buildLockedGiftHTML();
+
+                // Populate and reveal the fallback Copy / Share box right away
+                if (exportTextarea) exportTextarea.value = lastLockedHtml;
+                if (exportBox) {
+                    exportBox.classList.remove('hidden');
+                    exportBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+
+                // Attempt standard browser download (works outside restricted iframes)
+                const blob = new Blob([lastLockedHtml], { type: 'text/html;charset=utf-8' });
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+
+                saveMsg.textContent = '✓ Locked gift ready!';
+                if (exportStatus) exportStatus.textContent = 'Download attempted! If nothing saved, tap Copy Full Code or Share / Save File.';
+            } catch (err) {
+                console.error('Export error:', err);
+                saveMsg.textContent = 'Could not build gift.';
+            }
+        });
+
+        // Fallback 1: Copy Full Locked index.html Code (works inside Preview iframe)
+        document.getElementById('copy-locked-html-btn')?.addEventListener('click', () => {
+            const exportTextarea = document.getElementById('locked-html-textarea');
+            const exportStatus = document.getElementById('export-status-msg');
+            if (!lastLockedHtml || !exportTextarea) return;
+
+            exportTextarea.focus();
+            exportTextarea.select();
+            exportTextarea.setSelectionRange(0, lastLockedHtml.length);
+            let copied = false;
+            try {
+                copied = document.execCommand('copy');
+            } catch (e) {}
+
+            if (exportStatus) {
+                exportStatus.textContent = copied
+                    ? '✓ Full index.html code copied! Paste into a file named index.html or an HTML editor.'
+                    : 'Tap inside the code box below, Select All, and Copy.';
+            }
+        });
+
+        // Fallback 2: Mobile Share Sheet (Save to Files / Google Drive / WhatsApp on Android & iOS)
+        document.getElementById('share-locked-file-btn')?.addEventListener('click', async () => {
+            const exportStatus = document.getElementById('export-status-msg');
+            if (!lastLockedHtml) return;
+            try {
+                const file = new File([lastLockedHtml], 'index.html', { type: 'text/html' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        title: `Happy Birthday ${appState.name}`,
+                        text: 'Locked Birthday Gift Website (index.html)',
+                        files: [file]
+                    });
+                    if (exportStatus) exportStatus.textContent = '✓ Shared successfully!';
+                } else {
+                    if (exportStatus) exportStatus.textContent = 'Share sheet blocked in Preview — use Copy Full Code instead!';
+                }
+            } catch (err) {
+                if (exportStatus) exportStatus.textContent = 'Share cancelled or blocked — use Copy Full Code instead!';
+            }
+        });
+
+        // Generate Real Scannable QR Code from Hosted URL
+        document.getElementById('make-live-qr-btn')?.addEventListener('click', () => {
+            const urlInput = document.getElementById('live-url-input');
+            const confirmMsg = document.getElementById('copy-confirm-msg');
+            let rawUrl = urlInput.value.trim();
+            if (!rawUrl) {
+                confirmMsg.textContent = 'Please paste your hosted link first!';
+                return;
+            }
+            if (!/^https?:\/\//i.test(rawUrl)) {
+                rawUrl = 'https://' + rawUrl;
+                urlInput.value = rawUrl;
+            }
+            generatedShareUrl = rawUrl;
+
+            const qrBox = document.getElementById('qr-code-box');
+            qrBox.innerHTML = '';
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(qrBox, {
+                    text: generatedShareUrl,
+                    width: 170,
+                    height: 170,
+                    colorDark: '#b51a48',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            }
+            document.getElementById('qr-output-wrap').classList.remove('hidden');
+            confirmMsg.textContent = '✓ Real QR Code ready to scan!';
+        });
+
+        // Download QR Code as PNG
+        document.getElementById('download-qr-btn')?.addEventListener('click', () => {
+            const qrCanvas = document.querySelector('#qr-code-box canvas');
+            const qrImg = document.querySelector('#qr-code-box img');
+            const dataUrl = qrCanvas ? qrCanvas.toDataURL('image/png') : (qrImg ? qrImg.src : null);
+            if (!dataUrl) return;
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `${appState.name.replace(/\s+/g, '_')}_Birthday_QR.png`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        });
+
+        // Copy Shareable Link (iframe-safe execCommand)
+        document.getElementById('copy-link-btn')?.addEventListener('click', () => {
+            if (!generatedShareUrl) return;
+            const tempInput = document.createElement('input');
+            tempInput.value = generatedShareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            tempInput.remove();
+            const confirmMsg = document.getElementById('copy-confirm-msg');
+            confirmMsg.textContent = '✓ Live link copied!';
+            setTimeout(() => confirmMsg.textContent = '', 2500);
+        });
+
+        // Preview as Birthday Girl (Read-Only)
+        document.getElementById('preview-readonly-btn')?.addEventListener('click', () => {
+            syncInputsToState();
+            isReadOnlyMode = true;
+            enforceReadOnlyUI();
+            if (customizeModal) customizeModal.classList.add('hidden');
+            goToScreen(1);
+        });
+
+        /* -------------------------------------------------------------------
+           13. INITIALIZE APP
+           ------------------------------------------------------------------- */
+        window.onload = async function () {
+            initFloatingHearts();
+            renderDots();
+            resizeCanvas();
+            initBouquet3D();
+            applyState();
+
+            if (!bakedGift) {
+                await initFirebase();
+                if (sharedGiftId) {
+                    isReadOnlyMode = true;
+                    enforceReadOnlyUI();
+                    await loadGiftFromCloud(sharedGiftId);
+                }
+            }
+        };
+    </script>
+</body>
+</html>
